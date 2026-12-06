@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Customer Aktif | GriyaNet ERP</title>
+<title>Customer Aktif & Fasum | Monitoring Sales</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -18,30 +18,24 @@
       <div class="page-header">
         <div class="page-breadcrumb">
           <a href="../../index.html">Dashboard</a><span class="sep">/</span>
-          <span>Sales</span><span class="sep">/</span>
+          <a href="./retention.html">Monitoring Sales</a><span class="sep">/</span>
           <span class="text-dark">Customer Aktif &amp; Fasum</span>
         </div>
         <h1 class="page-title">Monitoring Customer Aktif &amp; Fasum</h1>
         <p class="page-description">Monitoring data Customer Aktif dan Fasilitas Umum (Fasum) pada seluruh branch regional.</p>
       </div>
 
-      <div class="filter-bar">
-        <div class="row g-2 align-items-end">
-
-        </div>
-      </div>
-
       <div class="row g-3 mb-3" id="kpiRow">
         <div class="col-6 col-md-3">
           <div class="kpi-card mono">
             <div class="kpi-label">Total Customer Aktif</div>
-            <div class="kpi-value" id="kpiAktif">0</div>
+            <div class="kpi-value text-success" id="kpiAktif">0</div>
           </div>
         </div>
         <div class="col-6 col-md-3">
           <div class="kpi-card mono">
             <div class="kpi-label">Total Fasum</div>
-            <div class="kpi-value" id="kpiFasum">0</div>
+            <div class="kpi-value text-primary" id="kpiFasum">0</div>
           </div>
         </div>
       </div>
@@ -65,12 +59,22 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Detail Customer</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body">
-        <ul class="nav nav-tabs mb-3">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabData">Data Customer</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAnalisa">Analisa</button></li>
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button type="button" role="tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabData">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>Data Customer</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" role="tab" aria-selected="false" class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAnalisa">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span>Analisa</span>
+            </button>
+          </li>
         </ul>
         <div class="tab-content">
           <div class="tab-pane fade show active" id="tabData">
@@ -101,20 +105,9 @@
 <script src="../../assets/js/layout.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-
-  const aktifData = () => CUSTOMER_DATA.filter(c => {
-    if (getGlobalBranch() && c.branch !== getGlobalBranch()) return false;
-    return c.status === "Aktif";
-  });
-
-  const fasumData = () => CUSTOMER_DATA.filter(c => {
-    if (getGlobalBranch() && c.branch !== getGlobalBranch()) return false;
-    return c.status === "Fasum";
-  });
-
   function update() {
     const b = getGlobalBranch();
-    const af = r => !b || r.branch === b;
+    const af = r => (!b || r.branch === b) && matchesGlobalPeriod(r.subscribe_date || r.created_at);
 
     document.getElementById("kpiAktif").textContent = CUSTOMER_DATA.filter(a => af(a) && a.status === "Aktif").length;
     document.getElementById("kpiFasum").textContent = CUSTOMER_DATA.filter(a => af(a) && a.status === "Fasum").length;
@@ -129,13 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
     {label:"No. Telepon", key:"phone"},
     {label:"Paket Layanan", key:"package"},
     {label:"PPPoE Secret", key:"pppoe_secret"},
-    {label:"Aksi", render: r => `<button class="btn btn-sm btn-outline-primary btn-detail" data-id="${r.id}">Detail</button>`}
+    {label:"Aksi", render: r => `<button type="button" class="btn btn-sm btn-outline-primary btn-detail" data-id="${r.id}">Detail</button>`}
   ];
 
   const aktifTbl = renderSimpleTable({mountId:"aktifTable", data:CUSTOMER_DATA, searchKeys:["customer_name","phone","package","pppoe_secret"], columns:colDefs});
   const fasumTbl = renderSimpleTable({mountId:"fasumTable", data:CUSTOMER_DATA, searchKeys:["customer_name","phone","package","pppoe_secret"], columns:colDefs});
 
   window.addEventListener("globalBranchChange", update);
+  window.addEventListener("globalPeriodChange", update);
 
   let usageChartInstance = null;
   document.addEventListener("click", e => {
@@ -152,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (usageChartInstance) usageChartInstance.destroy();
     usageChartInstance = new Chart(document.getElementById("custUsageChart"), {
       type: "line",
-      data: { labels: ["Jan","Feb","Mar","Apr","Mei","Jun"], datasets: [{ label: "Pemakaian (GB)", data: [40,55,48,60,52,58], borderColor:"#2778c4", tension:.3 }] },
+      data: { labels: ["Jan","Feb","Mar","Apr","Mei","Jun"], datasets: [{ label: "Pemakaian (GB)", data: [40,55,48,60,52,58], borderColor:"#0d6efd", tension:.3 }] },
       options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
     new bootstrap.Modal(document.getElementById("custModal")).show();

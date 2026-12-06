@@ -1,20 +1,39 @@
 const BADGE_MAP = {
   "Aktif": "bg-success", "Active": "bg-success", "Selesai": "bg-success",
   "Complete": "bg-success", "Terjadwal Hari Ini": "bg-info", "Primary": "bg-primary",
-  "Isolir": "bg-warning text-dark", "Pending": "bg-warning text-dark",
-  "Menunggu Pembayaran": "bg-warning text-dark", "Menunggu Penjadwalan": "bg-warning text-dark",
-  "Wait List": "bg-warning text-dark", "Dalam Proses": "bg-info", "Penjadwalan": "bg-info",
+  "Isolir": "bg-warning", "Pending": "bg-warning",
+  "Menunggu Pembayaran": "bg-warning", "Menunggu Penjadwalan": "bg-warning",
+  "Wait List": "bg-warning", "Low Stock": "bg-warning",
+  "Dalam Proses": "bg-info", "Penjadwalan": "bg-info",
   "Menunggu Teknisi": "bg-secondary", "Terminate": "bg-danger", "Closed": "bg-danger",
-  "Gagal Instalasi": "bg-danger", "Non Aktif": "bg-secondary", "Off": "bg-secondary",
-  "Training": "bg-info", "Pegawai": "bg-success", "Overlay": "bg-secondary",
-  "Perangkat Kembali Lengkap": "bg-success", "Perangkat Sebagian": "bg-warning text-dark",
-  "Tidak Ditemukan": "bg-danger", "Waiting": "bg-warning text-dark",
+  "Gagal Instalasi": "bg-danger", "Critical": "bg-danger", "Non Aktif": "bg-secondary", "Off": "bg-secondary",
+  "Dibatalkan": "bg-secondary", "Training": "bg-info", "Pegawai": "bg-success", "Overlay": "bg-secondary",
+  "Perangkat Kembali Lengkap": "bg-success", "Perangkat Sebagian": "bg-warning",
+  "Tidak Ditemukan": "bg-danger", "Waiting": "bg-warning",
   "Available": "bg-success", "Printed": "bg-info"
+};
+
+const MONTH_NAMES_ID = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
+
+const MONTH_ABBR_MAP = {
+  Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Mei: 5, Jun: 6,
+  Jul: 7, Aug: 8, Agu: 8, Sep: 9, Oct: 10, Okt: 10, Nov: 11, Dec: 12, Des: 12
 };
 
 function badge(status){
   const cls = BADGE_MAP[status] || "bg-secondary";
   return `<span class="badge ${cls}">${status}</span>`;
+}
+
+function escapeHtmlAttr(val) {
+  return String(val ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("\"", "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
 }
 
 function fillBranchSelect(selectEl, includeAll = true){
@@ -31,6 +50,76 @@ function getGlobalBranch() {
 function setGlobalBranch(branch) {
   localStorage.setItem("globalBranch", branch);
   window.dispatchEvent(new CustomEvent("globalBranchChange", { detail: { branch } }));
+}
+
+function getGlobalMonth() {
+  const val = localStorage.getItem("globalMonth");
+  return val === null ? "" : val;
+}
+
+function getGlobalYear() {
+  const val = localStorage.getItem("globalYear");
+  return val === null ? String(new Date().getFullYear()) : val;
+}
+
+function getGlobalMonthNumeric() {
+  const m = parseInt(getGlobalMonth(), 10);
+  return m >= 1 && m <= 12 ? m : (new Date().getMonth() + 1);
+}
+
+function getGlobalYearNumeric() {
+  const y = parseInt(getGlobalYear(), 10);
+  return y >= 2000 ? y : new Date().getFullYear();
+}
+
+function getGlobalDate() {
+  return localStorage.getItem("globalDate") || "2026-07-13";
+}
+
+function setGlobalPeriod(next = {}) {
+  if (Object.prototype.hasOwnProperty.call(next, "month")) {
+    localStorage.setItem("globalMonth", String(next.month ?? ""));
+  }
+  if (Object.prototype.hasOwnProperty.call(next, "year")) {
+    localStorage.setItem("globalYear", String(next.year ?? ""));
+  }
+  if (Object.prototype.hasOwnProperty.call(next, "date")) {
+    localStorage.setItem("globalDate", String(next.date || "2026-07-13"));
+  }
+  window.dispatchEvent(new CustomEvent("globalPeriodChange", {
+    detail: {
+      month: getGlobalMonth(),
+      year: getGlobalYear(),
+      date: getGlobalDate()
+    }
+  }));
+}
+
+function parseFlexibleDate(str) {
+  if (!str) return null;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(str);
+  if (iso) {
+    return { year: parseInt(iso[1], 10), month: parseInt(iso[2], 10), day: parseInt(iso[3], 10) };
+  }
+  const dmy = /^(\d{1,2})[-/](\w{3})[-/](\d{2,4})$/.exec(str);
+  if (dmy) {
+    const mon = MONTH_ABBR_MAP[dmy[2]];
+    const yrRaw = parseInt(dmy[3], 10);
+    const yr = yrRaw < 100 ? 2000 + yrRaw : yrRaw;
+    if (mon) return { year: yr, month: mon, day: parseInt(dmy[1], 10) };
+  }
+  return null;
+}
+
+function matchesGlobalPeriod(dateStr) {
+  const m = getGlobalMonth();
+  const y = getGlobalYear();
+  if (!m && !y) return true;
+  const parsed = parseFlexibleDate(dateStr);
+  if (!parsed) return false;
+  if (m && parsed.month !== parseInt(m, 10)) return false;
+  if (y && parsed.year !== parseInt(y, 10)) return false;
+  return true;
 }
 
 function sortCompare(a, b, type) {
@@ -85,7 +174,7 @@ function renderSimpleTable(opts){
       const col = opts.columns[state.sortKey];
       const dir = state.sortDir === "asc" ? 1 : -1;
       const type = col.sortType || (col.key ? getSortType(opts.data[0]?.[col.key]) : "string");
-      rows.sort((a, b) => {
+      rows = [...rows].sort((a, b) => {
         const va = getCellValue(a, col);
         const vb = getCellValue(b, col);
         return sortCompare(
@@ -127,8 +216,8 @@ function renderSimpleTable(opts){
 
     mount.innerHTML = `
       <div class="table-toolbar d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-        <div class="search-box flex-grow-1" style="max-width:320px;">
-          <input type="text" class="form-control form-control-sm" placeholder="Cari data..." id="${opts.mountId}-search" value="${state.keyword}">
+        <div class="search-box flex-grow-1">
+          <input type="text" class="form-control form-control-sm" placeholder="Cari data..." aria-label="Cari data" id="${opts.mountId}-search" value="${escapeHtmlAttr(state.keyword)}">
         </div>
         <div class="d-flex align-items-center gap-2 ms-auto">
           <label class="form-label mb-0 small text-muted text-nowrap" for="${opts.mountId}-pagesize">Per hal:</label>
@@ -147,9 +236,9 @@ function renderSimpleTable(opts){
         </table>
       </div>
       ${totalPages > 1 ? `
-      <div class="d-flex justify-content-between align-items-center mt-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
         <div class="pagination-info">Halaman ${state.page} dari ${totalPages}</div>
-        <nav>
+        <nav aria-label="Navigasi halaman tabel">
           <ul class="pagination pagination-sm mb-0" id="${opts.mountId}-pagination"></ul>
         </nav>
       </div>` : ""}
@@ -166,16 +255,15 @@ function renderSimpleTable(opts){
 
     const pag = document.getElementById(opts.mountId + "-pagination");
     if (pag) {
-      let pagHtml = `<li class="page-item ${state.page===1?'disabled':''}"><a class="page-link" href="#" data-page="${state.page-1}">&laquo;</a></li>`;
+      let pagHtml = `<li class="page-item ${state.page===1?'disabled':''}"><button type="button" class="page-link" data-page="${state.page-1}" aria-label="Halaman sebelumnya" ${state.page===1?'disabled':''}>&laquo;</button></li>`;
       for (let p = 1; p <= totalPages; p++){
-        pagHtml += `<li class="page-item ${p===state.page?'active':''}"><a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+        pagHtml += `<li class="page-item ${p===state.page?'active':''}"><button type="button" class="page-link" data-page="${p}" ${p===state.page?'aria-current="page"':''}>${p}</button></li>`;
       }
-      pagHtml += `<li class="page-item ${state.page===totalPages?'disabled':''}"><a class="page-link" href="#" data-page="${state.page+1}">&raquo;</a></li>`;
+      pagHtml += `<li class="page-item ${state.page===totalPages?'disabled':''}"><button type="button" class="page-link" data-page="${state.page+1}" aria-label="Halaman berikutnya" ${state.page===totalPages?'disabled':''}>&raquo;</button></li>`;
       pag.innerHTML = pagHtml;
-      pag.querySelectorAll("a.page-link").forEach(a => {
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          const p = parseInt(a.dataset.page, 10);
+      pag.querySelectorAll("button.page-link").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = parseInt(btn.dataset.page, 10);
           if (p >= 1 && p <= totalPages){ state.page = p; draw(); }
         });
       });
@@ -186,10 +274,16 @@ function renderSimpleTable(opts){
       state.keyword = e.target.value;
       state.page = 1;
       draw();
+      const refocused = document.getElementById(opts.mountId + "-search");
+      if (refocused) {
+        refocused.focus();
+        const len = refocused.value.length;
+        refocused.setSelectionRange(len, len);
+      }
     });
 
     mount.querySelectorAll("th.sortable").forEach(th => {
-      const handler = (e) => {
+      const handler = () => {
         const i = parseInt(th.dataset.col, 10);
         if (state.sortKey === i) {
           state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
@@ -201,7 +295,12 @@ function renderSimpleTable(opts){
         draw();
       };
       th.addEventListener("click", handler);
-      th.addEventListener("keydown", e => { if (e.key === "Enter") handler(e); });
+      th.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handler();
+        }
+      });
     });
   }
 

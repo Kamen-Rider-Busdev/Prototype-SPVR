@@ -1,10 +1,7 @@
 function initializeBranchLeaderAnalytics() {
   var monthNames = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   var currentYear = new Date().getFullYear();
-  var currentMonth = new Date().getMonth() + 1;
   var els = {
-    globalMonth: document.getElementById("global-month"),
-    globalYear: document.getElementById("global-year"),
     growthType: document.getElementById("growth-area-type"),
     growthArea: document.getElementById("growth-area-name"),
     growthSortDir: document.getElementById("growth-sort-dir"),
@@ -17,6 +14,14 @@ function initializeBranchLeaderAnalytics() {
     modalGrowthSortDir: document.getElementById("modal-growth-sort-dir")
   };
 
+  function activeGlobalMonth() {
+    return typeof getGlobalMonthNumeric === "function" ? getGlobalMonthNumeric() : (new Date().getMonth() + 1);
+  }
+
+  function activeGlobalYear() {
+    return typeof getGlobalYearNumeric === "function" ? getGlobalYearNumeric() : currentYear;
+  }
+
   function monthOptions(selected) {
     return monthNames.map(function(m, i) {
       var v = i + 1;
@@ -24,12 +29,17 @@ function initializeBranchLeaderAnalytics() {
     }).join('');
   }
 
-  els.globalMonth.innerHTML = monthOptions(currentMonth);
-  els.tableMonth.innerHTML = monthOptions(currentMonth);
-  els.tableYear.innerHTML = monthOptions(currentMonth); // reuse month names for year options but actually we need years
-  var yrOpts = [currentYear-1, currentYear, currentYear+1].map(function(y) { return '<option value="'+y+'"'+(y === currentYear ? ' selected' : '')+'>'+y+'</option>'; }).join('');
-  els.tableYear.innerHTML = yrOpts;
-  els.globalYear.innerHTML = yrOpts;
+  function syncTablePeriodOptions() {
+    var m = activeGlobalMonth();
+    var y = activeGlobalYear();
+    els.tableMonth.innerHTML = monthOptions(m);
+    var yrOpts = [currentYear-1, currentYear, currentYear+1].map(function(yr) {
+      return '<option value="'+yr+'"'+(yr === y ? ' selected' : '')+'>'+yr+'</option>';
+    }).join('');
+    els.tableYear.innerHTML = yrOpts;
+  }
+
+  syncTablePeriodOptions();
 
   function monthlyChange(area, month) {
     var base = AREA_GROWTH.find(function(g) { return g.area_id === area.id; });
@@ -51,7 +61,7 @@ function initializeBranchLeaderAnalytics() {
 
   function fillGrowthAreaDropdown(targetEl, filterType) {
     var selected = targetEl.value || "all";
-    var data = rows(els.globalMonth.value).filter(function(a) {
+    var data = rows(activeGlobalMonth()).filter(function(a) {
       return filterType.value === "all" || String(a.is_primary) === filterType.value;
     });
     targetEl.innerHTML = '<option value="all">Semua Area</option>' + data.map(function(a) {
@@ -61,7 +71,7 @@ function initializeBranchLeaderAnalytics() {
   }
 
   function modalGrowthRows() {
-    var data = rows(els.globalMonth.value);
+    var data = rows(activeGlobalMonth());
     if (els.modalGrowthType.value !== "all") data = data.filter(function(a) { return String(a.is_primary) === els.modalGrowthType.value; });
     if (els.modalGrowthArea.value !== "all") data = data.filter(function(a) { return String(a.id) === els.modalGrowthArea.value; });
     var dir = els.modalGrowthSortDir.value === "asc" ? 1 : -1;
@@ -70,7 +80,7 @@ function initializeBranchLeaderAnalytics() {
 
   function fillClosingAreaDropdown() {
     var selected = els.closingArea.value || "all";
-    var data = rows(els.globalMonth.value);
+    var data = rows(activeGlobalMonth());
     els.closingArea.innerHTML = '<option value="all">Akumulasi Semua Area</option>' + data.map(function(a) {
       return '<option value="'+a.id+'">'+a.area_name+' ('+a.area_code+')</option>';
     }).join('');
@@ -78,11 +88,11 @@ function initializeBranchLeaderAnalytics() {
   }
 
   function kpiRows() {
-    return rows(els.globalMonth.value);
+    return rows(activeGlobalMonth());
   }
 
   function growthRows() {
-    var data = rows(els.globalMonth.value);
+    var data = rows(activeGlobalMonth());
     if (els.growthType.value !== "all") data = data.filter(function(a) { return String(a.is_primary) === els.growthType.value; });
     if (els.growthArea.value !== "all") data = data.filter(function(a) { return String(a.id) === els.growthArea.value; });
     var dir = els.growthSortDir.value === "asc" ? 1 : -1;
@@ -143,9 +153,9 @@ function initializeBranchLeaderAnalytics() {
       var by = T + i * (barH + gap);
       var value = a.monthly_change;
       var barW = (Math.abs(value) / maxTick) * iw;
-      var fill = value < 0 ? '#ef4444' : '#2778c4';
+      var fill = value < 0 ? '#dc3545' : '#0d6efd';
       return '<text class="axis-label" x="'+(L-6)+'" y="'+(cy+1)+'" text-anchor="end" dominant-baseline="middle" style="font-size:11px">'+a.area_name+'</text>'
-        + '<rect x="'+L+'" y="'+by+'" width="'+barW.toFixed(1)+'" height="'+barH+'" rx="3" fill="'+fill+'" fill-opacity="0.8"></rect>'
+        + '<rect x="'+L+'" y="'+by+'" width="'+barW.toFixed(1)+'" height="'+barH+'" rx="3" fill="'+fill+'" fill-opacity="0.85"></rect>'
         + '<text class="bar-val-label" x="'+(L+barW+4).toFixed(1)+'" y="'+(cy+1)+'" dominant-baseline="middle">'+(value > 0 ? '+' : '')+value+'</text>';
     }).join('');
 
@@ -155,8 +165,8 @@ function initializeBranchLeaderAnalytics() {
   }
 
   function renderClosingChart() {
-    var month = Number(els.globalMonth.value);
-    var year = Number(els.globalYear.value);
+    var month = activeGlobalMonth();
+    var year = activeGlobalYear();
     var days = new Date(year, month, 0).getDate();
     var areaId = els.closingArea.value || "all";
     var areaFactor = areaId === "all" ? 1 : (Number(areaId) % 5 + 1) / 6;
@@ -177,7 +187,7 @@ function initializeBranchLeaderAnalytics() {
     var yGrid = yTicks.map(function(v) { return '<line class="grid-y" x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(v).toFixed(1)+'"></line>'; }).join('');
     var xLabels = data.map(function(d) { return '<text class="axis-label" x="'+x(d.day).toFixed(1)+'" y="'+(H-24)+'" text-anchor="middle">'+d.day+'</text>'; }).join('');
     var yLabels = yTicks.map(function(v) { return '<text class="axis-label" x="'+(L-8)+'" y="'+y(v).toFixed(1)+'" text-anchor="end" dominant-baseline="middle">'+v+'</text>'; }).join('');
-    var dots = data.map(function(d) { return '<circle cx="'+x(d.day).toFixed(1)+'" cy="'+y(d.count).toFixed(1)+'" r="2.5"><title>Tanggal '+d.day+' — '+d.count+' closing</title></circle>'; }).join('');
+    var dots = data.map(function(d) { return '<circle cx="'+x(d.day).toFixed(1)+'" cy="'+y(d.count).toFixed(1)+'" r="2.5"><title>Tanggal '+d.day+': '+d.count+' closing</title></circle>'; }).join('');
     document.getElementById("chart-closing-trend").innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" class="closing-svg">'
       + '<text class="axis-title" x="'+(L+iw/2)+'" y="'+(H-4)+'" text-anchor="middle">Tanggal</text>'
       + '<text class="axis-title" transform="translate(12 '+(T+ih/2)+') rotate(-90)" text-anchor="middle">Jumlah Closing</text>'
@@ -279,33 +289,29 @@ function initializeBranchLeaderAnalytics() {
     renderKpis();
     renderClosingChart();
     renderGrowthOnly();
+    renderTable();
   }
 
   function renderTableOnly() {
     renderTable();
   }
 
-  [els.globalMonth, els.globalYear].forEach(function(el) { el.addEventListener("change", renderGlobal); });
   [els.growthType, els.growthArea, els.growthSortDir].forEach(function(el) { el.addEventListener("change", renderGrowthOnly); });
-  [els.tableMonth, els.tableType].forEach(function(el) { el.addEventListener("change", renderTableOnly); });
+  [els.tableMonth, els.tableYear, els.tableType].forEach(function(el) { el.addEventListener("change", renderTableOnly); });
   window.addEventListener("globalBranchChange", renderGlobal);
+  window.addEventListener("globalPeriodChange", function() {
+    syncTablePeriodOptions();
+    renderGlobal();
+  });
   els.closingArea.addEventListener("change", renderClosingChart);
 
-  // Modal growth filters
   [els.modalGrowthType, els.modalGrowthArea, els.modalGrowthSortDir].forEach(function(el) {
     el.addEventListener("change", renderModalGrowth);
   });
 
-  // Re-render modal when shown to sync with global month
   document.getElementById("growthModal").addEventListener("show.bs.modal", function() {
-    // Update modal area dropdown based on current global month
     renderModalGrowth();
   });
 
-  document.addEventListener("click", function(e) {
-    if (e.target.classList.contains("area-detail-btn")) openAreaDetail(e.target.getAttribute("data-area-id"));
-  });
-
   renderGlobal();
-  renderTableOnly();
 }

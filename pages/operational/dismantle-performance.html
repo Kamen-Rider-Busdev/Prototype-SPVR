@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dismantle Performance | GriyaNet ERP</title>
+<title>Dismantle Performance | Monitoring Teknisi</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -15,27 +15,20 @@
     <div id="app-sidebar"></div>
     <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
       <div class="page-header">
-        <div class="page-breadcrumb"><a href="../../index.html">Dashboard</a><span class="sep">/</span><span>Operational &amp; Technical</span><span class="sep">/</span><span class="text-dark">Dismantle Performance</span></div>
+        <div class="page-breadcrumb"><a href="../../index.html">Dashboard</a><span class="sep">/</span><a href="./psb.html">Monitoring Teknisi</a><span class="sep">/</span><span class="text-dark">Dismantle Performance</span></div>
         <h1 class="page-title">Dismantle Performance</h1>
         <p class="page-description">Monitoring read-only performa Dismantle berdasarkan Work Order per Account Executive.</p>
-      </div>
-
-      <div class="filter-bar">
-        <div class="row g-2 align-items-end">
-          <div class="col-6 col-md-3"><label>Bulan</label><select id="filterMonth" class="form-select form-select-sm"></select></div>
-          <div class="col-6 col-md-2"><label>Tahun</label><select id="filterYear" class="form-select form-select-sm"></select></div>
-        </div>
       </div>
 
       <div class="row g-3 mb-3">
         <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Success</div><div class="kpi-value text-success" id="kpi-success">0</div></div></div>
         <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Failed</div><div class="kpi-value text-danger" id="kpi-failed">0</div></div></div>
         <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Progress</div><div class="kpi-value text-info" id="kpi-progress">0</div></div></div>
-        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Overdue (>14 Hr)</div><div class="kpi-value text-danger" id="kpi-overdue">0</div></div></div>
+        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Overdue (&gt;14 Hr)</div><div class="kpi-value text-danger" id="kpi-overdue">0</div></div></div>
       </div>
 
       <div class="panel-card mb-3">
-        <div class="panel-title d-flex justify-content-between align-items-center">
+        <div class="panel-title">
           <span>Daftar Pengambilan Modem Tertunda / Bottleneck</span>
           <span class="badge bg-danger">Prioritas Tindak Lanjut</span>
         </div>
@@ -53,12 +46,12 @@
 <div class="modal fade" id="detailModal" tabindex="-1">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Detail Performance Dismantle — <span id="detailName"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header"><h5 class="modal-title">Detail Performance Dismantle: <span id="detailName"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
       <div class="modal-body">
         <div id="detailInfo" class="row g-2 mb-3"></div>
         <div class="row g-2 mb-3 align-items-end">
-          <div class="col-auto"><label class="form-label small mb-0">Bulan</label><select id="detailMonth" class="form-select form-select-sm"></select></div>
-          <div class="col-auto"><label class="form-label small mb-0">Tahun</label><select id="detailYear" class="form-select form-select-sm"></select></div>
+          <div class="col-auto"><label class="form-label small mb-0" for="detailMonth">Bulan</label><select id="detailMonth" class="form-select form-select-sm"></select></div>
+          <div class="col-auto"><label class="form-label small mb-0" for="detailYear">Tahun</label><select id="detailYear" class="form-select form-select-sm"></select></div>
         </div>
         <div id="detailWoTable"></div>
       </div>
@@ -76,15 +69,12 @@
 document.addEventListener("DOMContentLoaded", () => {
   const monthNames = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   const currentYear = new Date().getFullYear();
-  let selMonth = new Date().getMonth();
-  let selYear = currentYear;
   let sortSt = { key: null, dir: "asc" };
   const MONTHS = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 
-  filterMonth.innerHTML = monthNames.map((m,i)=>`<option value="${i}" ${i===selMonth?"selected":""}>${m}</option>`).join("");
-  filterYear.innerHTML = [currentYear-1,currentYear,currentYear+1].map(y=>`<option value="${y}" ${y===currentYear?"selected":""}>${y}</option>`).join("");
-
   function seed(sales,field) {
+    const selMonth = getGlobalMonthNumeric() - 1;
+    const selYear = getGlobalYearNumeric();
     const s = selYear + selMonth + sales.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
     const map = {
       self_success: 3+(s%12), self_failed: s%4, self_progress: s%3, self_miss: s%3,
@@ -154,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
         {label: "Branch", key: "branch"},
         {label: "Customer", key: "customer_name"},
         {label: "Sales / PIC", key: "sales"},
-        {label: "Umur WO", render: r => `<span class="badge ${r.is_overdue ? 'bg-danger' : 'bg-warning text-dark'}">${r.age_days || 15} hari</span>`},
+        {label: "Umur WO", render: r => `<span class="badge ${r.is_overdue ? 'bg-danger' : 'bg-warning'}">${r.age_days || 15} hari</span>`},
         {label: "Keterangan Visit", render: r => `<span class="text-muted small">${r.bottleneck_reason || "Akses rumah sulit"}</span>`},
         {label: "Status", render: r => badge(r.status || "Dalam Proses")},
         {label: "Hasil", render: r => r.is_overdue ? '<span class="badge bg-danger">Overdue</span>' : '<span class="badge bg-success">On-track</span>'}
@@ -168,32 +158,32 @@ document.addEventListener("DOMContentLoaded", () => {
     renderBottleneck();
     let rows = [...data];
     if (sortSt.key) rows.sort((a,b)=>((a[sortSt.key]||0)>(b[sortSt.key]||0)?1:-1)*(sortSt.dir==="asc"?1:-1));
-    
+
     const selfCols = ["self_success","self_failed","self_progress","self_total","self_miss"];
     const bmCols = ["bm_success","bm_failed","bm_progress","bm_total","bm_miss"];
-    
+
     const headerRow = `<tr>
       <th class="sortable" data-key="sales_name">Sales</th>
       <th class="sortable" data-key="nip">NIP</th>
-      <th colspan="5" class="text-center small bg-light">Self Scheduled</th>
-      <th colspan="5" class="text-center small bg-light">BM Scheduled</th>
+      <th colspan="5" class="text-center small" style="background:#eef6ff;color:#084298;">Self Scheduled</th>
+      <th colspan="5" class="text-center small" style="background:#f3f0ff;color:#432874;">BM Scheduled</th>
       <th>Detail</th>
     </tr>`;
-    
+
     const subHeaderRow = `<tr>
       <th></th><th></th>
-      ${selfCols.map(c=>`<th class="sortable" data-key="${c}">${c.replace('self_','')}</th>`).join('')}
-      ${bmCols.map(c=>`<th class="sortable" data-key="${c}">${c.replace('bm_','')}</th>`).join('')}
+      ${selfCols.map(c=>`<th class="sortable" data-key="${c}" style="background:#eef6ff;">${c.replace('self_','')}</th>`).join('')}
+      ${bmCols.map(c=>`<th class="sortable" data-key="${c}" style="background:#f3f0ff;">${c.replace('bm_','')}</th>`).join('')}
       <th></th>
     </tr>`;
-    
+
     dismantleTable.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle"><thead>${headerRow}${subHeaderRow}</thead><tbody>${
       rows.map(r=>`<tr>
         <td>${r.sales_name}</td>
         <td>${r.nip}</td>
         ${selfCols.map(c=>`<td>${r[c]}</td>`).join('')}
         ${bmCols.map(c=>`<td>${r[c]}</td>`).join('')}
-        <td><button class="btn btn-sm btn-outline-primary btn-detail" data-name="${r.sales_name}">Detail</button></td>
+        <td><button type="button" class="btn btn-sm btn-outline-primary btn-detail" data-name="${r.sales_name}">Detail</button></td>
       </tr>`).join('')
     }</tbody></table></div>`;
     dismantleTable.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click",()=>{ sortSt.dir = sortSt.key === th.dataset.key && sortSt.dir==="asc" ? "desc" : "asc"; sortSt.key = th.dataset.key; renderMain(); }));
@@ -203,11 +193,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = e.target.closest(".btn-detail");
     if (!btn) return;
     const name = btn.dataset.name;
+    const selMonth = getGlobalMonthNumeric() - 1;
+    const selYear = getGlobalYearNumeric();
     const ae = AE_DATA.find(a => a.fullname===name) || {fullname:name,nip:'-',branch:getGlobalBranch()||'-'};
     document.getElementById("detailName").textContent = name;
     document.getElementById("detailInfo").innerHTML = ['Nama Sales','NIP','Branch'].map((l,i)=>`<div class="col-auto"><div class="detail-row"><div class="detail-label">${l}</div><div class="detail-value">${[name,ae.nip,ae.branch][i]}</div></div></div>`).join('');
     detailMonth.innerHTML = monthNames.map((m,i)=>`<option value="${i}" ${i===selMonth?"selected":""}>${m}</option>`).join("");
-    detailYear.innerHTML = [currentYear-1,currentYear,currentYear+1].map(y=>`<option value="${y}" ${y===currentYear?"selected":""}>${y}</option>`).join("");
+    detailYear.innerHTML = [currentYear-1,currentYear,currentYear+1].map(y=>`<option value="${y}" ${y===selYear?"selected":""}>${y}</option>`).join("");
 
     function renderDetailWo() {
       const dm = parseInt(detailMonth.value,10);
@@ -241,9 +233,8 @@ document.addEventListener("DOMContentLoaded", () => {
     new bootstrap.Modal(document.getElementById("detailModal")).show();
   });
 
-  filterMonth.addEventListener("change", e => { selMonth=Number(e.target.value); renderMain(); });
-  filterYear.addEventListener("change", e => { selYear=Number(e.target.value); renderMain(); });
   window.addEventListener("globalBranchChange", renderMain);
+  window.addEventListener("globalPeriodChange", renderMain);
   renderMain();
 });
 </script>

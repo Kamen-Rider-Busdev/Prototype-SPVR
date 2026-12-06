@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitoring Kabel | Modul Implementasi Asset</title>
+<title>Monitoring Kabel | Monitoring Asset</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -18,69 +18,46 @@
       <div class="page-header">
         <div class="page-breadcrumb">
           <a href="../../index.html">Dashboard</a><span class="sep">/</span>
-          <a href="./perangkat.html">Modul Implementasi Asset</a><span class="sep">/</span>
+          <a href="./perangkat.html">Monitoring Asset</a><span class="sep">/</span>
           <span class="text-dark">Monitoring Kabel</span>
         </div>
         <h1 class="page-title">Monitoring Kabel</h1>
         <p class="page-description">Monitoring persediaan kabel di seluruh branch regional (read-only).</p>
       </div>
 
-
-
-      <div class="panel-card mb-3">
-        <div class="panel-title">Menu Monitoring Kabel</div>
-        <div class="row g-3" id="cableCardMenu">
-          <div class="col-6 col-md-3">
-            <a href="#" class="card-menu card h-100 text-decoration-none" data-view="dashboard">
-              <div class="card-body text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2 text-primary"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                <h6 class="mb-1">Dashboard Kabel</h6>
-                <p class="text-muted small mb-0">Ringkasan & Stok Kabel</p>
-              </div>
-            </a>
-          </div>
-          <div class="col-6 col-md-3">
-            <a href="#" class="card-menu card h-100 text-decoration-none" data-view="history">
-              <div class="card-body text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2 text-primary"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                <h6 class="mb-1">History Kabel</h6>
-                <p class="text-muted small mb-0">Ready & Close</p>
-              </div>
-            </a>
-          </div>
-          <div class="col-6 col-md-3">
-            <a href="#" class="card-menu card h-100 text-decoration-none" data-view="sisa">
-              <div class="card-body text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2 text-primary"><path d="M20 12V6H4v6m2-6v10m6-10v10"></path><line x1="12" y1="18" x2="12" y2="22"></line><line x1="16" y1="18" x2="16" y2="22"></line><line x1="8" y1="18" x2="8" y2="22"></line></svg>
-                <h6 class="mb-1">Sisa Kabel</h6>
-                <p class="text-muted small mb-0">Ready, Active, Close</p>
-              </div>
-            </a>
-          </div>
-          <div class="col-6 col-md-3">
-            <a href="#" class="card-menu card h-100 text-decoration-none" data-view="belanja">
-              <div class="card-body text-center">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2 text-primary"><circle cx="12" cy="12" r="10"></circle><path d="M16 8h-4a4 4 0 1 0 0 8h4a4 4 0 1 1 0 8h-4"></path><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line></svg>
-                <h6 class="mb-1">History Belanja</h6>
-                <p class="text-muted small mb-0">Histori pembelian kabel</p>
-              </div>
-            </a>
-          </div>
+      <div class="moba-subtab-wrap">
+        <div role="tablist" aria-label="Sub menu Monitoring Kabel" class="ops-tabs" id="cableViewTabs">
+          <button type="button" role="tab" aria-selected="true" class="ops-tab active" data-view="dashboard">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Dashboard Kabel</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="history">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>History Kabel</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="sisa">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Sisa Kabel</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="belanja">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>History Belanja</span>
+          </button>
         </div>
       </div>
 
-      <div id="dashboardView" style="display:none;">
+      <div id="dashboardView">
         <div class="row g-3 mb-3">
           <div class="col-6 col-md-4">
             <div class="kpi-card-mono">
               <div class="kpi-label">Total Hasbel Open</div>
-              <div class="kpi-value" id="kpiHasbelOpen">0</div>
+              <div class="kpi-value text-primary" id="kpiHasbelOpen">0</div>
             </div>
           </div>
           <div class="col-6 col-md-4">
             <div class="kpi-card-mono">
               <div class="kpi-label">Total Hasbel Ready</div>
-              <div class="kpi-value" id="kpiHasbelReady">0</div>
+              <div class="kpi-value text-success" id="kpiHasbelReady">0</div>
             </div>
           </div>
         </div>
@@ -128,6 +105,22 @@
   </div>
 </div>
 
+<div class="modal fade" id="cableDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cableDetailTitle">Detail Kabel</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body" id="cableDetailBody"></div>
+      <div class="modal-footer">
+        <span class="text-muted small me-auto" id="cableDetailNote">Mode read-only sesuai halaman existing ERP.</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/data.js"></script>
 <script src="../../assets/js/common.js"></script>
@@ -138,42 +131,51 @@
 <script src="../../assets/js/layout.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const branchFilter = getGlobalBranch();
-
-  const MOCK_STOCK_CABLE = (typeof STOCK_CABLE !== 'undefined' && STOCK_CABLE.length > 0) ? STOCK_CABLE : [
+  const MOCK_STOCK_CABLE = (typeof STOCK_CABLE !== "undefined" && STOCK_CABLE.length > 0) ? STOCK_CABLE : [
     { branch: "Temas", kode: "KBL-FO-001", merek: "Furukawa", tipe: "Outdoor", jumlah_core: 24, panjang: 1000, sisa_kabel: 850, harga_meter: 7500, status: "Available" },
     { branch: "Bumiaji", kode: "KBL-FO-003", merek: "Fiberhome", tipe: "Outdoor", jumlah_core: 12, panjang: 1200, sisa_kabel: 1100, harga_meter: 6000, status: "Available" }
   ];
 
-  const MOCK_HISTORY_CABLE_READY = (typeof HISTORY_CABLE !== 'undefined' && HISTORY_CABLE.length > 0) ? HISTORY_CABLE.filter(c => c.tipe_transaksi === "Pembelian") : [
+  const MOCK_HISTORY_CABLE_READY = (typeof HISTORY_CABLE !== "undefined" && HISTORY_CABLE.length > 0) ? HISTORY_CABLE.filter(c => c.tipe_transaksi === "Pembelian") : [
     { branch: "Temas", kabel: "KBL-FO-001", tipe_transaksi: "Pembelian", penggunaan: "Stok Awal", created_at: "2026-01-05" }
   ];
 
-  const MOCK_HISTORY_CABLE_CLOSE = (typeof HISTORY_CABLE !== 'undefined' && HISTORY_CABLE.length > 0) ? HISTORY_CABLE.filter(c => c.tipe_transaksi !== "Pembelian") : [
+  const MOCK_HISTORY_CABLE_CLOSE = (typeof HISTORY_CABLE !== "undefined" && HISTORY_CABLE.length > 0) ? HISTORY_CABLE.filter(c => c.tipe_transaksi !== "Pembelian") : [
     { branch: "Temas", kabel: "KBL-UTP-002", tipe_transaksi: "Penggunaan", penggunaan: "Instalasi Pelanggan", created_at: "2026-02-15" }
   ];
 
-  const MOCK_SISA_CABLE_READY = (typeof SISA_KABEL !== 'undefined' && SISA_KABEL.length > 0) ? SISA_KABEL.filter(c => c.status_print === "Printed") : [
+  const MOCK_SISA_CABLE_READY = (typeof SISA_KABEL !== "undefined" && SISA_KABEL.length > 0) ? SISA_KABEL.filter(c => c.status_print === "Printed") : [
     { branch: "Temas", teknisi: "Andi", kode: "KBL-FO-001-A", merek: "Furukawa", core: 12, start_meter: 0, end_meter: 500, panjang: 500, status_print: "Printed", created_at: "2026-01-10" }
   ];
 
-  const MOCK_SISA_CABLE_ACTIVE = (typeof SISA_KABEL !== 'undefined' && SISA_KABEL.length > 0) ? SISA_KABEL.filter(c => c.status_print === "Pending").map(c => ({
+  const MOCK_SISA_CABLE_ACTIVE = (typeof SISA_KABEL !== "undefined" && SISA_KABEL.length > 0) ? SISA_KABEL.filter(c => c.status_print === "Pending").map(c => ({
     branch: c.branch, created_by: "Supervisor", used_by: c.teknisi, kode: c.kode, merek: c.merek, core: c.core, start_meter: c.start_meter, end_meter: c.end_meter, panjang: c.panjang, created_at: c.created_at
   })) : [
     { branch: "Temas", created_by: "Supervisor", used_by: "Teknisi Eko", kode: "KBL-UTP-002-B", merek: "Belden", core: 4, start_meter: 50, end_meter: 100, panjang: 50, created_at: "2026-02-20" }
   ];
 
-  const MOCK_SISA_CABLE_CLOSE = (typeof SISA_KABEL_CLOSE !== 'undefined' && SISA_KABEL_CLOSE.length > 0) ? SISA_KABEL_CLOSE : [
+  const MOCK_SISA_CABLE_CLOSE = (typeof SISA_KABEL_CLOSE !== "undefined" && SISA_KABEL_CLOSE.length > 0) ? SISA_KABEL_CLOSE : [
     { branch: "Temas", created_by: "Supervisor", used_by: "Teknisi Eko", status: "Selesai", kode: "KBL-UTP-002-A", merek: "Belden", core: 4, start_meter: 0, end_meter: 50, panjang: 50, used_length: 50, remain_length: 0, created_at: "2026-02-18" }
   ];
 
-  const MOCK_PURCHASE_HISTORY = (typeof PURCHASE_HISTORY !== 'undefined' && PURCHASE_HISTORY.length > 0) ? PURCHASE_HISTORY : [
+  const MOCK_PURCHASE_HISTORY = (typeof PURCHASE_HISTORY !== "undefined" && PURCHASE_HISTORY.length > 0) ? PURCHASE_HISTORY : [
     { branch: "Temas", reference: "PO-KBL-001", merek: "Furukawa", total_item: 1, harga_satuan: 7500000, total_harga: 7500000 }
   ];
 
   let currentView = "dashboard";
   let historyTab = "ready";
   let sisaTab = "ready";
+
+  const formatRp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+
+  function showCableModal(title, pairs, note) {
+    document.getElementById("cableDetailTitle").textContent = title;
+    document.getElementById("cableDetailNote").textContent = note || "Mode read-only sesuai halaman existing ERP.";
+    document.getElementById("cableDetailBody").innerHTML = pairs.map(p =>
+      `<div class="detail-row"><div class="detail-label">${p[0]}</div><div class="detail-value">${p[1]}</div></div>`
+    ).join("");
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("cableDetailModal")).show();
+  }
 
   const stockCableTable = renderSimpleTable({
     mountId:"stockCableTable",
@@ -186,9 +188,9 @@ document.addEventListener("DOMContentLoaded", () => {
       {label:"Jumlah Core",key:"jumlah_core"},
       {label:"Panjang (m)",key:"panjang"},
       {label:"Sisa (m)",key:"sisa_kabel"},
-      {label:"Harga/m",key:"harga_meter"},
+      {label:"Harga/m",render:r=>formatRp(r.harga_meter)},
       {label:"Status",render:r=>badge(r.status)},
-      {label:"Detail",render:r=>`<button class="btn btn-outline-primary btn-sm btn-detail" onclick="alert('Detail ${r.kode} - read only')">Detail</button>`}
+      {label:"Detail",render:r=>`<button type="button" class="btn btn-outline-primary btn-sm btn-cable-action" data-kind="stock" data-code="${r.kode}">Detail</button>`}
     ],
     searchKeys:["branch","kode","merek","tipe"]
   });
@@ -232,8 +234,8 @@ document.addEventListener("DOMContentLoaded", () => {
       {label:"End",key:"end_meter"},
       {label:"Panjang (m)",key:"panjang"},
       {label:"Status Print",render:r=>badge(r.status_print)},
-      {label:"Print",render:r=>`<button class="btn btn-outline-secondary btn-sm btn-detail" onclick="alert('Print ${r.kode}')">Print</button>`},
-      {label:"Detail",render:r=>`<button class="btn btn-outline-primary btn-sm btn-detail" onclick="alert('Detail ${r.kode} - read only')">Detail</button>`},
+      {label:"Print",render:r=>`<button type="button" class="btn btn-outline-secondary btn-sm btn-cable-action" data-kind="print-sisa" data-code="${r.kode}">Print</button>`},
+      {label:"Detail",render:r=>`<button type="button" class="btn btn-outline-primary btn-sm btn-cable-action" data-kind="sisa" data-code="${r.kode}">Detail</button>`},
       {label:"Tanggal Dibuat",key:"created_at"}
     ],
     searchKeys:["branch","teknisi","kode","merek"]
@@ -286,9 +288,9 @@ document.addEventListener("DOMContentLoaded", () => {
       {label:"Reff",key:"reference"},
       {label:"Merek",key:"merek"},
       {label:"Total Item",key:"total_item"},
-      {label:"Harga Satuan",key:"harga_satuan"},
-      {label:"Total Harga",key:"total_harga"},
-      {label:"Print",render:r=>`<button class="btn btn-outline-secondary btn-sm btn-detail" onclick="alert('Print ${r.reference}')">Print</button>`}
+      {label:"Harga Satuan",render:r=>formatRp(r.harga_satuan)},
+      {label:"Total Harga",render:r=>formatRp(r.total_harga)},
+      {label:"Print",render:r=>`<button type="button" class="btn btn-outline-secondary btn-sm btn-cable-action" data-kind="print-po" data-code="${r.reference}">Print</button>`}
     ],
     searchKeys:["branch","reference","merek"]
   });
@@ -297,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const branch = getGlobalBranch();
     const filteredStock = MOCK_STOCK_CABLE.filter(r => !branch || r.branch === branch);
     const hasbelOpen = filteredStock.filter(r => r.status === "Available").length;
-    const hasbelReady = filteredStock.filter(r => r.status !== "Available").length; // Placeholder for actual logic
+    const hasbelReady = filteredStock.filter(r => r.status !== "Available").length;
 
     document.getElementById("kpiHasbelOpen").textContent = hasbelOpen;
     document.getElementById("kpiHasbelReady").textContent = hasbelReady;
@@ -309,9 +311,11 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("sisaView").style.display = "none";
     document.getElementById("belanjaView").style.display = "none";
 
-    document.querySelectorAll("#cableCardMenu .card-menu").forEach(card => card.classList.remove("border-primary"));
-    const activeCard = document.querySelector(`#cableCardMenu .card-menu[data-view="${currentView}"]`);
-    if (activeCard) activeCard.classList.add("border-primary");
+    document.querySelectorAll("#cableViewTabs .ops-tab").forEach(tab => {
+      const isAct = tab.dataset.view === currentView;
+      tab.classList.toggle("active", isAct);
+      tab.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
 
     const branch = getGlobalBranch();
     const filterFn = r => !branch || r.branch === branch;
@@ -356,12 +360,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  document.querySelectorAll("#cableCardMenu .card-menu").forEach(el => {
-    el.addEventListener("click", e => {
-      e.preventDefault();
-      currentView = el.dataset.view;
-      renderView();
-    });
+  document.querySelector("main").addEventListener("click", e => {
+    const btn = e.target.closest(".btn-cable-action");
+    if (!btn) return;
+    const { kind, code } = btn.dataset;
+    if (kind === "stock") {
+      const r = MOCK_STOCK_CABLE.find(x => x.kode === code);
+      if (!r) return;
+      showCableModal(`Detail Stok Kabel ${r.kode}`, [
+        ["Branch", r.branch], ["Kode Kabel", r.kode], ["Merek", r.merek], ["Tipe", r.tipe],
+        ["Jumlah Core", r.jumlah_core], ["Panjang Awal", `${r.panjang} m`], ["Sisa Kabel", `${r.sisa_kabel} m`],
+        ["Harga per Meter", formatRp(r.harga_meter)], ["Status", badge(r.status)]
+      ]);
+    } else if (kind === "sisa" || kind === "print-sisa") {
+      const r = MOCK_SISA_CABLE_READY.find(x => x.kode === code);
+      if (!r) return;
+      showCableModal(
+        kind === "print-sisa" ? `Preview Cetak Label Sisa Kabel ${r.kode}` : `Detail Sisa Kabel ${r.kode}`,
+        [
+          ["Branch", r.branch], ["Teknisi", r.teknisi], ["Kode", r.kode], ["Merek", r.merek],
+          ["Core", r.core], ["Meter Awal - Akhir", `${r.start_meter} m - ${r.end_meter} m`],
+          ["Panjang", `${r.panjang} m`], ["Status Print", badge(r.status_print)], ["Tanggal Dibuat", r.created_at]
+        ],
+        kind === "print-sisa" ? "Pratinjau cetak label dalam mode prototype read-only." : null
+      );
+    } else if (kind === "print-po") {
+      const r = MOCK_PURCHASE_HISTORY.find(x => x.reference === code);
+      if (!r) return;
+      showCableModal(`Preview Dokumen Belanja ${r.reference}`, [
+        ["Branch", r.branch], ["Referensi PO", r.reference], ["Merek", r.merek],
+        ["Total Item", r.total_item], ["Harga Satuan", formatRp(r.harga_satuan)], ["Total Harga", formatRp(r.total_harga)]
+      ], "Pratinjau dokumen pembelian dalam mode prototype read-only.");
+    }
+  });
+
+  document.getElementById("cableViewTabs").addEventListener("click", e => {
+    const tab = e.target.closest("[data-view]");
+    if (!tab) return;
+    currentView = tab.dataset.view;
+    renderView();
   });
 
   document.getElementById("historyTabs").addEventListener("click", e => {

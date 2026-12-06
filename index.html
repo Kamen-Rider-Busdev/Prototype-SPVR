@@ -17,18 +17,19 @@
     <div id="app-sidebar"></div>
     <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
       <div class="page-header">
-        <div class="page-breadcrumb mt-1">Dashboard</div>
+        <div class="page-breadcrumb">Dashboard</div>
         <h1 class="page-title" id="dashboard-title">Executive Summary SPVR</h1>
+        <p class="page-description">Ringkasan performa operasional, penjualan, retensi pelanggan, infrastruktur, aset, dan SDM regional.</p>
       </div>
 
       <!-- 4 KPI Cards (Clickable Drill-down) -->
       <div class="row g-3 mb-3">
         <div class="col-6 col-md-3">
           <a href="pages/area/analisa-area-branch.html" class="text-decoration-none">
-            <div class="kpi-card shadow-sm h-100">
+            <div class="kpi-card h-100">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="kpi-label mb-0">Total Branch</span>
-                <span class="badge bg-light text-muted border" style="font-size:0.65rem;">Area &rarr;</span>
+                <span class="badge bg-light border">Area</span>
               </div>
               <div class="kpi-value text-primary" id="kpi-branch">0</div>
             </div>
@@ -36,10 +37,10 @@
         </div>
         <div class="col-6 col-md-3">
           <a href="pages/sales/customer-aktif.html" class="text-decoration-none">
-            <div class="kpi-card shadow-sm h-100">
+            <div class="kpi-card h-100">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="kpi-label mb-0">Customer Aktif</span>
-                <span class="badge bg-light text-muted border" style="font-size:0.65rem;">Pelanggan &rarr;</span>
+                <span class="badge bg-light border">Pelanggan</span>
               </div>
               <div class="kpi-value text-success" id="kpi-active">0</div>
             </div>
@@ -47,10 +48,10 @@
         </div>
         <div class="col-6 col-md-3">
           <a href="pages/sales/retention.html" class="text-decoration-none">
-            <div class="kpi-card shadow-sm h-100">
+            <div class="kpi-card h-100">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="kpi-label mb-0">Customer Isolir</span>
-                <span class="badge bg-light text-muted border" style="font-size:0.65rem;">Retention &rarr;</span>
+                <span class="badge bg-light border">Retention</span>
               </div>
               <div class="kpi-value text-warning" id="kpi-isolir">0</div>
             </div>
@@ -58,10 +59,10 @@
         </div>
         <div class="col-6 col-md-3">
           <a href="pages/operational/psb.html" class="text-decoration-none">
-            <div class="kpi-card shadow-sm h-100">
+            <div class="kpi-card h-100">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <span class="kpi-label mb-0">Wait List Operasional</span>
-                <span class="badge bg-light text-muted border" style="font-size:0.65rem;">WO PSB &rarr;</span>
+                <span class="badge bg-light border">WO PSB</span>
               </div>
               <div class="kpi-value text-danger" id="kpi-waitlist">0</div>
             </div>
@@ -72,10 +73,10 @@
       <!-- Charts Row: Trend & Progress -->
       <div class="row g-3 mb-4">
         <div class="col-lg-7">
-          <div class="panel-card shadow-sm h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold mb-0">Tren Status Customer (6 Bulan Terakhir)</h6>
-              <span class="badge bg-light text-muted border">Aktif vs Isolir vs Terminate</span>
+          <div class="panel-card h-100 mb-0">
+            <div class="panel-title">
+              <span>Tren Status Customer (6 Bulan Terakhir)</span>
+              <span class="badge bg-light border">Aktif vs Isolir vs Terminate</span>
             </div>
             <div class="chart-container" style="position:relative; height:240px;">
               <canvas id="chartCustomerTrend"></canvas>
@@ -83,10 +84,10 @@
           </div>
         </div>
         <div class="col-lg-5">
-          <div class="panel-card shadow-sm h-100">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold mb-0">Perbandingan Branch</h6>
-              <span class="badge bg-light text-muted border" id="branch-chart-scope">Nasional</span>
+          <div class="panel-card h-100 mb-0">
+            <div class="panel-title">
+              <span>Perbandingan Branch</span>
+              <span class="badge bg-light border" id="branch-chart-scope">Nasional</span>
             </div>
             <div class="chart-container" style="position:relative; height:240px;">
               <canvas id="chartBranchProgress"></canvas>
@@ -97,17 +98,17 @@
 
       <!-- Section: Ringkasan Metrik Operasional Lintas Fitur -->
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="fw-bold mb-0 text-muted small text-uppercase" style="letter-spacing:0.5px;">Metrik Operasional Lintas Fitur</h6>
-        <span class="badge bg-light text-muted border" id="metrics-scope-label">Semua Branch</span>
+        <h2 class="fw-bold mb-0 text-muted text-uppercase" style="font-size:0.75rem; letter-spacing:0.05em;">Metrik Operasional Lintas Fitur</h2>
+        <span class="badge bg-light border" id="metrics-scope-label">Semua Branch</span>
       </div>
 
       <div class="row g-3 mb-4">
         <!-- Card 1: Sales & Pipeline -->
         <div class="col-md-6 col-xl-3">
-          <div class="panel-card shadow-sm h-100 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+          <div class="panel-card h-100 p-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
               <span class="fw-bold text-dark small">Penjualan &amp; Retensi</span>
-              <a href="pages/sales/pipeline-penjualan.html" class="text-decoration-none small" style="font-size:0.75rem;">Detail &rarr;</a>
+              <a href="pages/sales/pipeline-penjualan.html" class="text-decoration-none small fw-semibold" style="font-size:0.75rem; color:#0d6efd;">Detail</a>
             </div>
             <div class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center">
@@ -124,7 +125,7 @@
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted small">Terminate Rate</span>
-                <span class="fw-semibold text-warning small" id="metric-churn-rate">0%</span>
+                <span class="fw-semibold small" style="color:#b45309;" id="metric-churn-rate">0%</span>
               </div>
             </div>
           </div>
@@ -132,10 +133,10 @@
 
         <!-- Card 2: Work Order & Teknis -->
         <div class="col-md-6 col-xl-3">
-          <div class="panel-card shadow-sm h-100 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+          <div class="panel-card h-100 p-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
               <span class="fw-bold text-dark small">Work Order Operasional</span>
-              <a href="pages/operational/psb.html" class="text-decoration-none small" style="font-size:0.75rem;">Detail &rarr;</a>
+              <a href="pages/operational/psb.html" class="text-decoration-none small fw-semibold" style="font-size:0.75rem; color:#0d6efd;">Detail</a>
             </div>
             <div class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center">
@@ -144,11 +145,11 @@
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted small">Waitlist PSB</span>
-                <span class="fw-semibold text-warning small" id="metric-waitlist-psb">0</span>
+                <span class="fw-semibold small" style="color:#b45309;" id="metric-waitlist-psb">0</span>
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted small">WO TSO Berjalan</span>
-                <span class="fw-semibold text-info small" id="metric-wo-tso-active">0</span>
+                <span class="fw-semibold small" style="color:#0369a1;" id="metric-wo-tso-active">0</span>
               </div>
               <div class="d-flex justify-content-between align-items-center">
                 <span class="text-muted small">Tiket TSO Selesai</span>
@@ -160,10 +161,10 @@
 
         <!-- Card 3: Dismantle & Aset -->
         <div class="col-md-6 col-xl-3">
-          <div class="panel-card shadow-sm h-100 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+          <div class="panel-card h-100 p-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
               <span class="fw-bold text-dark small">Dismantle &amp; Aset</span>
-              <a href="pages/operational/dismantle-performance.html" class="text-decoration-none small" style="font-size:0.75rem;">Detail &rarr;</a>
+              <a href="pages/operational/dismantle-performance.html" class="text-decoration-none small fw-semibold" style="font-size:0.75rem; color:#0d6efd;">Detail</a>
             </div>
             <div class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center">
@@ -171,7 +172,7 @@
                 <span class="fw-semibold text-success small" id="metric-dismantle-done">0</span>
               </div>
               <div class="d-flex justify-content-between align-items-center">
-                <span class="text-muted small">Pengambilan Overdue (>14 hr)</span>
+                <span class="text-muted small">Pengambilan Overdue (&gt;14 hr)</span>
                 <span class="fw-semibold text-danger small" id="metric-dismantle-overdue">0</span>
               </div>
               <div class="d-flex justify-content-between align-items-center">
@@ -188,10 +189,10 @@
 
         <!-- Card 4: Manpower & Infrastruktur -->
         <div class="col-md-6 col-xl-3">
-          <div class="panel-card shadow-sm h-100 p-3">
-            <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+          <div class="panel-card h-100 p-3 mb-0">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
               <span class="fw-bold text-dark small">Manpower &amp; Infrastruktur</span>
-              <a href="pages/manpower/mpp.html" class="text-decoration-none small" style="font-size:0.75rem;">Detail &rarr;</a>
+              <a href="pages/manpower/mpp.html" class="text-decoration-none small fw-semibold" style="font-size:0.75rem; color:#0d6efd;">Detail</a>
             </div>
             <div class="d-flex flex-column gap-2">
               <div class="d-flex justify-content-between align-items-center">
@@ -236,10 +237,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateDashboard() {
     const branch = getGlobalBranch();
     const af = r => !branch || r.branch === branch;
+    const cf = c => af(c) && matchesGlobalPeriod(c.created_at || c.subscribe_date);
 
-    // 1. Update 4 KPI Utama
-    const activeCount = CUSTOMER_DATA.filter(c => af(c) && c.status === "Aktif").length;
-    const isolirCount = CUSTOMER_DATA.filter(c => af(c) && c.status === "Isolir").length;
+    const activeCount = CUSTOMER_DATA.filter(c => cf(c) && c.status === "Aktif").length;
+    const isolirCount = CUSTOMER_DATA.filter(c => cf(c) && c.status === "Isolir").length;
     const waitlistCount = WAITLIST_PSB.filter(af).length + WO_TSO.filter(w => af(w) && w.status === "Wait List").length;
 
     document.getElementById("kpi-branch").textContent = branch ? 1 : BRANCHES.length;
@@ -247,17 +248,14 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("kpi-isolir").textContent = isolirCount;
     document.getElementById("kpi-waitlist").textContent = waitlistCount;
 
-    // 2. Scope Label
     const scopeLabel = document.getElementById("metrics-scope-label");
     if (scopeLabel) {
       scopeLabel.textContent = branch ? `Branch: ${branch}` : "Semua Branch";
     }
 
-    // 3. Update Metrik Lintas Fitur
-    // Metrik 1: Penjualan & Retensi
-    const fasumCount = CUSTOMER_DATA.filter(c => af(c) && (c.status === "Fasum" || c.is_fasum)).length;
-    const termCount = CUSTOMER_DATA.filter(c => af(c) && c.status === "Terminate").length;
-    const totalCust = CUSTOMER_DATA.filter(af).length;
+    const fasumCount = CUSTOMER_DATA.filter(c => cf(c) && (c.status === "Fasum" || c.is_fasum)).length;
+    const termCount = CUSTOMER_DATA.filter(c => cf(c) && c.status === "Terminate").length;
+    const totalCust = CUSTOMER_DATA.filter(cf).length;
     const churnRate = totalCust ? ((termCount / totalCust) * 100).toFixed(1) + "%" : "0%";
     const hotProspect = Math.round(activeCount * 0.25);
 
@@ -266,7 +264,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("metric-hot-prospect").textContent = hotProspect;
     document.getElementById("metric-churn-rate").textContent = churnRate;
 
-    // Metrik 2: Work Order Operasional
     const woDone = (window.WO_INSTALASI || []).filter(w => af(w) && w.status === "Selesai").length;
     const wlPsb = (window.WAITLIST_PSB || []).filter(af).length;
     const tsoActive = (window.WO_TSO || []).filter(w => af(w) && (w.status === "Dalam Proses" || w.status === "Penjadwalan")).length;
@@ -277,7 +274,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("metric-wo-tso-active").textContent = tsoActive;
     document.getElementById("metric-tso-done").textContent = tsoDone;
 
-    // Metrik 3: Dismantle & Aset
     const dismantleDone = (window.HISTORI_DISMANTLE || []).filter(af).length;
     const dismantleOverdue = (window.WO_DISMANTLE || []).filter(w => af(w) && (w.is_overdue || (w.age_days > 14))).length;
     const stockCableCount = (window.STOCK_CABLE || []).filter(af).length;
@@ -288,7 +284,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("metric-stock-cable").textContent = stockCableCount;
     document.getElementById("metric-modem-total").textContent = modemCount;
 
-    // Metrik 4: Manpower & Infrastruktur
     const aeCount = (window.AE_DATA || []).filter(a => af(a) && a.status === "Aktif").length;
     const teknisiActive = (window.TEAM_MONITORING || []).filter(t => af(t) && t.team_status === "Aktif").length;
     const routerCount = (window.ROUTERS || []).filter(af).length;
@@ -299,10 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("metric-routers").textContent = routerCount;
     document.getElementById("metric-olts").textContent = oltCount;
 
-    // 4. Render Trend Chart (6 Bulan)
     renderTrendChart(activeCount, isolirCount);
-
-    // 5. Render Branch Comparison Chart
     renderBranchChart(branch);
   }
 
@@ -346,23 +338,23 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             label: "Customer Aktif",
             data: activeTrend,
-            borderColor: "#22c55e",
-            backgroundColor: "rgba(34, 197, 94, 0.1)",
+            borderColor: "#198754",
+            backgroundColor: "rgba(25, 135, 84, 0.08)",
             tension: 0.3,
             fill: true
           },
           {
             label: "Isolir",
             data: isolirTrend,
-            borderColor: "#f59e0b",
-            backgroundColor: "rgba(245, 158, 11, 0.1)",
+            borderColor: "#eea23e",
+            backgroundColor: "rgba(238, 162, 62, 0.1)",
             tension: 0.3,
             fill: true
           },
           {
             label: "Terminate",
             data: terminateTrend,
-            borderColor: "#ef4444",
+            borderColor: "#dc3545",
             backgroundColor: "transparent",
             borderDash: [5, 5],
             tension: 0.3
@@ -377,8 +369,8 @@ document.addEventListener("DOMContentLoaded", () => {
           tooltip: { mode: "index", intersect: false }
         },
         scales: {
-          y: { beginAtZero: false, ticks: { font: { size: 10 } } },
-          x: { ticks: { font: { size: 10 } } }
+          y: { beginAtZero: false, ticks: { font: { size: 10 } }, grid: { color: "#edf0f2" } },
+          x: { ticks: { font: { size: 10 } }, grid: { display: false } }
         }
       }
     });
@@ -394,8 +386,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const branchesToShow = selectedBranch ? [selectedBranch] : BRANCHES;
-    const activeData = branchesToShow.map(b => CUSTOMER_DATA.filter(c => c.branch === b && c.status === "Aktif").length);
-    const isolirData = branchesToShow.map(b => CUSTOMER_DATA.filter(c => c.branch === b && c.status === "Isolir").length);
+    const activeData = branchesToShow.map(b => CUSTOMER_DATA.filter(c => c.branch === b && matchesGlobalPeriod(c.created_at || c.subscribe_date) && c.status === "Aktif").length);
+    const isolirData = branchesToShow.map(b => CUSTOMER_DATA.filter(c => c.branch === b && matchesGlobalPeriod(c.created_at || c.subscribe_date) && c.status === "Isolir").length);
 
     if (branchChart) branchChart.destroy();
 
@@ -407,12 +399,14 @@ document.addEventListener("DOMContentLoaded", () => {
           {
             label: "Customer Aktif",
             data: activeData,
-            backgroundColor: "#2778c4"
+            backgroundColor: "#0d6efd",
+            borderRadius: 3
           },
           {
             label: "Isolir",
             data: isolirData,
-            backgroundColor: "#f59e0b"
+            backgroundColor: "#eea23e",
+            borderRadius: 3
           }
         ]
       },
@@ -423,14 +417,15 @@ document.addEventListener("DOMContentLoaded", () => {
           legend: { position: "top", labels: { boxWidth: 12, font: { size: 11 } } }
         },
         scales: {
-          y: { beginAtZero: true, ticks: { font: { size: 10 } } },
-          x: { ticks: { font: { size: 10 } } }
+          y: { beginAtZero: true, ticks: { font: { size: 10 } }, grid: { color: "#edf0f2" } },
+          x: { ticks: { font: { size: 10 } }, grid: { display: false } }
         }
       }
     });
   }
 
   window.addEventListener("globalBranchChange", updateDashboard);
+  window.addEventListener("globalPeriodChange", updateDashboard);
   updateDashboard();
 });
 </script>

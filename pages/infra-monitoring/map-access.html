@@ -18,25 +18,22 @@
       <div class="page-header">
         <div class="page-breadcrumb">
           <a href="../../index.html">Dashboard</a><span class="sep">/</span>
-          <a href="./index.html">Monitoring Infrastruktur Jaringan</a><span class="sep">/</span>
+          <span>Monitoring Infrastruktur</span><span class="sep">/</span>
           <span class="text-dark">Map Access</span>
         </div>
         <h1 class="page-title">Map Access</h1>
         <p class="page-description">Akses peta cakupan jaringan.</p>
       </div>
 
-      <div class="filter-bar">
-        <div class="row g-2 align-items-end">
-
-        </div>
-      </div>
-
       <div class="panel-card">
-        <div class="panel-title">Peta Cakupan Jaringan</div>
+        <div class="panel-title">
+          <span>Peta Cakupan Jaringan</span>
+          <span class="badge bg-info" id="mapBranchLabel">Semua Branch</span>
+        </div>
         <div class="map-placeholder">
           <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather feather-map"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-          <p class="mb-0 mt-2">Fitur peta akses akan dimuat di sini.</p>
-          <p class="mb-0 small text-muted">Data ditampilkan berdasarkan Branch yang dipilih.</p>
+          <p class="mb-1 mt-2 fw-semibold text-dark">Peta Cakupan Jaringan (Simulasi)</p>
+          <p class="mb-0 small text-muted" id="mapStatusText">Menampilkan cakupan untuk semua branch regional.</p>
         </div>
       </div>
 
@@ -54,10 +51,15 @@
 <script src="../../assets/js/layout.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    window.addEventListener("globalBranchChange", () => {
-      console.log("Branch selected for Map Access:", getGlobalBranch());
-      // Implement map rendering/update logic based on selected branch
-    });
+    function syncMapScope() {
+      const branch = getGlobalBranch();
+      document.getElementById("mapBranchLabel").textContent = branch || "Semua Branch";
+      document.getElementById("mapStatusText").textContent = branch
+        ? `Data peta cakupan difokuskan ke Branch ${branch}.`
+        : "Menampilkan cakupan untuk semua branch regional.";
+    }
+    window.addEventListener("globalBranchChange", syncMapScope);
+    syncMapScope();
   });
 </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modul Operasional & Teknis | GriyaNet ERP</title>
+<title>Monitoring Work Order | Monitoring Teknisi</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
@@ -15,23 +15,30 @@
     <div id="app-sidebar"></div>
     <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
       <div class="page-header">
-        <div class="page-breadcrumb"><a href="../../index.html">Dashboard</a><span class="sep">/</span><span>Operational &amp; Technical</span><span class="sep">/</span><span class="text-dark">Quality Control</span></div>
-        <h1 class="page-title">Modul Operasional &amp; Teknis</h1>
+        <div class="page-breadcrumb"><a href="../../index.html">Dashboard</a><span class="sep">/</span><a href="./psb.html">Monitoring Teknisi</a><span class="sep">/</span><span class="text-dark">Monitoring Work Order</span></div>
+        <h1 class="page-title">Monitoring Work Order</h1>
         <p class="page-description">Pusat monitoring read-only untuk PSB, TSO, Dismantle, dan Distribution regional.</p>
       </div>
 
-      <div class="filter-bar">
-        <div class="row g-2 align-items-end">
-
-          <div class="col-6 col-md-3"><label>Tanggal</label><input type="date" class="form-control form-control-sm" id="filterTanggal" value="2026-07-13"></div>
+      <div class="moba-subtab-wrap">
+        <div role="tablist" aria-label="Kategori Work Order" class="ops-tabs" id="opsTabs">
+          <button type="button" role="tab" aria-selected="true" class="ops-tab active" data-view="psb">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            <span>PSB</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="tso">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <span>TSO</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="dismantle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+            <span>Dismantle</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="ops-tab" data-view="distribution">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            <span>Distribution</span>
+          </button>
         </div>
-      </div>
-
-      <div class="ops-tabs mb-3" id="opsTabs">
-        <button class="ops-tab active" data-view="psb">PSB</button>
-        <button class="ops-tab" data-view="tso">TSO</button>
-        <button class="ops-tab" data-view="dismantle">Dismantle</button>
-        <button class="ops-tab" data-view="distribution">Distribution</button>
       </div>
 
       <div id="viewMount"></div>
@@ -42,7 +49,7 @@
 <div class="modal fade" id="detailModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title" id="detailTitle">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header"><h5 class="modal-title" id="detailTitle">Detail</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
       <div class="modal-body"><div id="detailRows"></div></div>
       <div class="modal-footer"><span class="text-muted small me-auto">Mode read-only sesuai halaman existing ERP.</span><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button></div>
     </div>
@@ -52,21 +59,22 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/data.js"></script>
 <script src="../../assets/js/common.js"></script>
-<script>window.BASE="../../"; window.ACTIVE_MENU="op-psb";</script>
+<script>window.BASE="../../"; window.ACTIVE_MENU="op-psb"; window.FILTER_TIME_MODE="date";</script>
 <script src="../../assets/js/layout.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const state = { view:"psb" };
+  const initialView = new URLSearchParams(window.location.search).get("view");
+  const state = { view: ["psb", "tso", "dismantle", "distribution"].includes(initialView) ? initialView : "psb" };
   const viewMount = document.getElementById("viewMount");
 
   function byBranch(r){ const b = getGlobalBranch(); return !b || !r.branch || r.branch === b; }
   function showDetail(title, rows){
     document.getElementById("detailTitle").textContent = title;
     document.getElementById("detailRows").innerHTML = rows.map(r=>`<div class="detail-row"><div class="detail-label">${r[0]}</div><div class="detail-value">${r[1]}</div></div>`).join("");
-    new bootstrap.Modal(document.getElementById("detailModal")).show();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("detailModal")).show();
   }
   function kpi(items){ return `<div class="row g-3 mb-3">${items.map(x=>`<div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">${x[0]}</div><div class="kpi-value">${x[1]}</div></div></div>`).join("")}</div>`; }
-  function actions(cls,id){ return `<button class="btn btn-sm btn-outline-primary ${cls}" data-id="${id}">Detail</button>`; }
+  function actions(cls,id){ return `<button type="button" class="btn btn-sm btn-outline-primary ${cls}" data-id="${id}">Detail</button>`; }
 
   function renderFilteredTable(mountId, opts){
     const mount = document.getElementById(mountId);
@@ -74,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const statuses = opts.statuses || [];
     let flt = "all";
     const btnHtml = ["all",...statuses].map(s=>
-      `<button class="btn btn-sm btn-outline-primary${s==="all"?" active":""}" data-flt="${s}">${s==="all"?"Semua":s}</button>`
+      `<button type="button" class="btn btn-sm btn-outline-primary${s==="all"?" active":""}" data-flt="${s}">${s==="all"?"Semua":s}</button>`
     ).join("");
     mount.innerHTML = `<div class="panel-title"><span>${opts.title}</span><div class="btn-group btn-group-sm" role="group">${btnHtml}</div></div><div id="${mountId}-t"></div>`;
     const tbl = renderSimpleTable({
@@ -132,13 +140,27 @@ document.addEventListener("DOMContentLoaded", () => {
         columns:[{label:"Branch",key:"branch"},{label:"Area",key:"area"},{label:"Type Splitter",key:"type_splitter"},{label:"Kode Splitter",key:"kode"},{label:"KaTIM",key:"katim"},{label:"Tanggal",key:"tanggal"},{label:"Phase",key:"phase"},{label:"Status",render:r=>badge(r.status)},{label:"Detail",render:r=>actions("d-dist",r.id)}]});
       renderSimpleTable({mountId:"dt-wl",data:WAITLIST_DISTRIBUTION,searchKeys:["area","placement","kode"],
         columns:[{label:"Area",key:"area"},{label:"Placement",key:"placement"},{label:"Type Splitter",key:"type_splitter"},{label:"Kode Splitter",key:"kode"}]});
-      document.querySelector("#dt-wl .panel-card") || document.getElementById("dt-wl").insertAdjacentHTML("afterbegin",'<div class="panel-title">Tabel Wait List Distribution</div>');
+      document.querySelector("#dt-wl .panel-title") || document.getElementById("dt-wl").insertAdjacentHTML("afterbegin",'<div class="panel-title">Tabel Wait List Distribution</div>');
     }
   };
 
-  function render(){ views[state.view](); }
+  function syncTabs() {
+    document.querySelectorAll("#opsTabs .ops-tab").forEach(x => {
+      const isAct = x.dataset.view === state.view;
+      x.classList.toggle("active", isAct);
+      x.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+  }
+
+  function render(){ syncTabs(); views[state.view](); }
   render();
-  document.getElementById("opsTabs").addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; document.querySelectorAll(".ops-tab").forEach(x=>x.classList.remove("active")); b.classList.add("active"); state.view=b.dataset.view; render(); });
+  document.getElementById("opsTabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if(!b) return;
+    state.view = b.dataset.view;
+    render();
+  });
+  window.addEventListener("globalPeriodChange", render);
   window.addEventListener("globalBranchChange", render);
   document.getElementById("viewMount").addEventListener("click", e => {
     const b=e.target.closest("button[data-id]"); if(!b) return;
