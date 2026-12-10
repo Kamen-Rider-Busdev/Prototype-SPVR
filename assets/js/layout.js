@@ -26,12 +26,13 @@ const MODULE_GROUPS = [
     key: "sales",
     label: "Monitoring Sales",
     icon: "trending-up",
-    href: "pages/sales/retention.html",
+    href: "pages/sales/ringkasan-customer.html",
     tabs: [
-      { key: "sales-retention", label: "Customer Isolir & Terminate", href: "pages/sales/retention.html", icon: "users" },
-      { key: "sales-customer-aktif", label: "Customer Aktif & Fasum", href: "pages/sales/customer-aktif.html", icon: "star" },
+      { key: "sales-ringkasan", label: "Ringkasan Customer", href: "pages/sales/ringkasan-customer.html", icon: "users" },
+      { key: "sales-kohort", label: "Kohort & Pembayaran", href: "pages/sales/kohort-pembayaran.html", icon: "layers" },
       { key: "sales-pipeline", label: "Pipeline Penjualan", href: "pages/sales/pipeline-penjualan.html", icon: "bar-chart" },
-      { key: "sales-performance-ae", label: "Performance AE", href: "pages/sales/performance-ae.html", icon: "activity" }
+      { key: "sales-performance-ae", label: "Performance AE", href: "pages/sales/performance-ae.html", icon: "activity" },
+      { key: "sales-canvasing", label: "Pengawasan Canvasing", href: "pages/sales/pengawasan-canvasing.html", icon: "map" }
     ]
   },
   {
@@ -41,7 +42,7 @@ const MODULE_GROUPS = [
     href: "pages/area/analisa-area-branch.html",
     tabs: [
       { key: "area-coverage", label: "Coverage Area", href: "pages/area/analisa-area-branch.html", icon: "map" },
-      { key: "area-detail", label: "Detail Area", href: "pages/area/detail.html", icon: "layers" }
+      { key: "area-milestones", label: "Milestone Area Branch", href: "pages/area/milestone-area.html", icon: "layers" }
     ]
   },
   {

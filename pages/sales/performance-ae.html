@@ -7,6 +7,16 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+  .moba-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 0.375rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); margin-bottom: 1rem; }
+  .moba-card-body { padding: 1rem; }
+  .cp-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cp-table th, .cp-table td { border: 1px solid #adb5bd; padding: 8px 10px; }
+  .cp-table thead th { background: #f8f9fa; font-size: 11px; font-weight: 700; color: #212529; text-align: center; }
+  .cp-table tbody tr:hover td { filter: brightness(0.97); }
+  .cp-alert-cell { background-color: #f79591e5 !important; color: #000000 !important; font-weight: 600; }
+  .legend-box { width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.3); display: inline-block; }
+</style>
 </head>
 <body>
 <div id="app-navbar"></div>
@@ -14,134 +24,361 @@
   <div class="row">
     <div id="app-sidebar"></div>
     <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
       <div class="page-header">
-        <div class="page-breadcrumb"><a href="../../index.html">Dashboard</a><span class="sep">/</span><a href="./retention.html">Monitoring Sales</a><span class="sep">/</span><span class="text-dark">Performance AE</span></div>
+        <div class="page-breadcrumb">
+          <a href="../../index.html">Dashboard</a><span class="sep">/</span>
+          <a href="./ringkasan-customer.html">Monitoring Sales</a><span class="sep">/</span>
+          <span class="text-dark">Performance AE</span>
+        </div>
         <h1 class="page-title">Performance Cold Prospect</h1>
-        <p class="page-description">Monitoring read-only performa Account Executive berdasarkan Cold Prospect mingguan.</p>
+        <p class="page-description">Rekap mingguan performa Cold Prospect (target 2 CP / hari / sales, cut-off periode tanggal &ge; 29 masuk bulan berikutnya) dengan drill-down 3 level.</p>
       </div>
 
-      <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Sales</div><div class="kpi-value" id="kpi-sales">0</div></div></div>
-        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Sales Mencapai Target CP</div><div class="kpi-value text-success" id="kpi-target">0</div></div></div>
-        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Hot Prospect</div><div class="kpi-value text-primary" id="kpi-hot">0</div></div></div>
-        <div class="col-6 col-md-3"><div class="kpi-card mono"><div class="kpi-label">Total Lost Prospect</div><div class="kpi-value text-danger" id="kpi-lost">0</div></div></div>
-      </div>
+      <!-- Header Card persis MOBA CPPerformanceView -->
+      <div class="moba-card">
+        <div class="moba-card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-1 mb-1 d-none" id="cpBreadcrumbBar" style="font-size:11px;"></div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h2 class="h6 fw-bold mb-0" id="cpDynamicTitle">Performance Closing Cold Prospect</h2>
+                <span class="badge bg-primary" style="font-size:10px;" id="cpMonthBadge">-</span>
+              </div>
+              <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+                Rekap mingguan performa Cold Prospect (target <b>2 CP / hari / sales</b>, cut-off periode tanggal <b>&ge; 29</b> masuk bulan berikutnya).
+              </p>
+            </div>
 
-      <div class="panel-card">
-        <div class="panel-title">Tabel Performance AE</div>
-        <div class="filter-bar">
-          <div class="row g-2 align-items-end">
-            <div class="col-6 col-md-3"><label class="form-label small" for="filterWeek">Periode Minggu</label><select id="filterWeek" class="form-select form-select-sm"></select></div>
-            <div class="col-6 col-md-4"><label class="form-label small" for="searchSales">Cari Nama Sales</label><input id="searchSales" class="form-control form-control-sm" placeholder="Cari sales..."></div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" id="cpBackBtn" class="btn btn-outline-secondary btn-sm fw-medium d-none" style="font-size:12px;" onclick="goBackDrill()">
+                &larr; Kembali
+              </button>
+              <button type="button" class="btn btn-outline-primary btn-sm fw-medium" style="font-size:12px;" onclick="exportCpCSV()">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top">
+            <div class="d-flex flex-wrap align-items-center gap-3" style="font-size:11px; color:#495057;">
+              <span class="d-inline-flex align-items-center gap-1"><span class="legend-box" style="background:#b6d7a8c0;"></span>Input &amp; Progress</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="legend-box" style="background:#f5be58c0;"></span>Close Input, Only Progress</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="legend-box" style="background:#d88f72e0;"></span>Close Input, Lost By System Progress</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="legend-box" style="background:#a5a5a5;"></span>Close</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="legend-box" style="background:#43bacf96;"></span>N/A (Periode Non-Berjalan)</span>
+            </div>
+
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="cpTogglePercentage" onchange="toggleShowPercent(this.checked)">
+              <label class="form-check-label fw-semibold" for="cpTogglePercentage" style="font-size:12px;">Show Persen</label>
+            </div>
           </div>
         </div>
-        <div id="aeTable"></div>
       </div>
+
+      <!-- Main Table Card persis MOBA CPPerformanceView -->
+      <div class="moba-card">
+        <div class="moba-card-body">
+          <div class="table-responsive rounded border" id="cpTableContainer"></div>
+        </div>
+      </div>
+
     </main>
   </div>
 </div>
 
-<div class="modal fade" id="detailModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">Performance AE Detail: <span id="detailName"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-      <div class="modal-body"><div id="detailRows"></div><div id="detailWeekTable" class="mt-3"></div></div>
-      <div class="modal-footer"><span class="text-muted small me-auto">Mode read-only sesuai ERP.</span><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button></div>
-    </div>
-  </div>
-</div>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/data.js"></script>
 <script src="../../assets/js/common.js"></script>
-<script>window.BASE="../../"; window.ACTIVE_MENU="sales-performance-ae";</script>
+<script src="../../assets/js/moba-sales-data.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  let sortState = { key: null, dir: "asc" };
+window.BASE = "../../";
+window.ACTIVE_MENU = "sales-performance-ae";
 
-  filterWeek.innerHTML = '<option value="all">Semua Minggu</option>' + [1,2,3,4,5].map(w=>`<option value="${w}">Minggu ke-${w}</option>`).join("");
+let showPercent = false;
+let drillState = { level: 1, branch: null, nip: null, salesName: null };
 
-  function seeded(ae, week) {
-    const selectedMonth = getGlobalMonthNumeric() - 1;
-    const selectedYear = getGlobalYearNumeric();
-    const seed = selectedYear + selectedMonth + week + ae.nip.split('').reduce((n,c)=>n+c.charCodeAt(0),0);
-    const target_cp = 40 + (seed % 25);
-    const hot = 5 + (seed % 18);
-    const lost = 2 + (seed % 9);
-    const lost_system = 1 + (seed % 7);
-    const no_action = Math.max(0, target_cp - hot - lost - lost_system - (seed % 8));
-    const total_cp = no_action + lost_system + lost + hot;
-    const offside = seed % 6;
-    return { sales_name: ae.fullname, nip: ae.nip, branch: ae.branch, week, no_action, lost_system, lost, hot, total_cp, target_cp, offside };
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Dec"];
+
+function buildSixPeriodsForMonth(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const prevM = m === 1 ? 12 : m - 1;
+  const prevY = m === 1 ? y - 1 : y;
+  const curMon = SHORT_MONTHS[m - 1];
+  const prevMon = SHORT_MONTHS[prevM - 1];
+  const curYr = String(y).slice(-2);
+  const prevYr = String(prevY).slice(-2);
+
+  return [
+    { key: 1, periode: `15 ${prevMon} ${prevYr} - 21 ${prevMon} ${prevYr}`, status: "Close", bg: "#a5a5a5" },
+    { key: 2, periode: `22 ${prevMon} ${prevYr} - 28 ${prevMon} ${prevYr}`, status: "Close Input, Lost By System Progress", bg: "#d88f72e0" },
+    { key: 3, periode: `29 ${prevMon} ${prevYr} - 7 ${curMon} ${curYr}`, status: "Close Input, Only Progress", bg: "#f5be58c0" },
+    { key: 4, periode: `8 ${curMon} ${curYr} - 14 ${curMon} ${curYr}`, status: "Input & Progress", bg: "#b6d7a8c0" },
+    { key: 5, periode: `15 ${curMon} ${curYr} - 21 ${curMon} ${curYr}`, status: "Close", bg: "#a5a5a5" },
+    { key: 6, periode: `22 ${curMon} ${curYr} - 28 ${curMon} ${curYr}`, status: "Close", bg: "#a5a5a5" }
+  ];
+}
+
+function resolveCpMonth() {
+  const available = [...new Set(window.MOBA_SALES_DATA.cpPerformance.map(r => r.month))].sort();
+  const m = getGlobalMonth();
+  const y = getGlobalYear();
+  if (m && y) {
+    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    if (available.includes(ym)) return ym;
+  }
+  return available[available.length - 1];
+}
+
+function fmtMetric(val, den) {
+  if (!showPercent) return val;
+  if (!den || den <= 0) return "0,0%";
+  return ((val / den) * 100).toFixed(1).replace(".", ",") + "%";
+}
+
+function calcTargetCp(salesCount) {
+  return salesCount * 2 * 2; // 2 CP / hari / sales (pada hari ke-2 periode berjalan seperti MOBA: 2 sales -> Target 8, 1 sales -> Target 4)
+}
+
+function calcOffside(totalInput, targetCp) {
+  return totalInput - targetCp; // negatif jika di bawah target (sama persis MOBA: 2 - 8 = -6)
+}
+
+function renderCpPerformance(fromFilterEvent = false) {
+  const data = window.MOBA_SALES_DATA;
+  const globalBranch = getGlobalBranch();
+  const month = resolveCpMonth();
+
+  if (fromFilterEvent) {
+    if (globalBranch) drillState = { level: 2, branch: globalBranch, nip: null, salesName: null };
+    else drillState = { level: 1, branch: null, nip: null, salesName: null };
+  } else if (globalBranch && drillState.level === 1) {
+    drillState = { level: 2, branch: globalBranch, nip: null, salesName: null };
   }
 
-  function rows() {
-    const branch = getGlobalBranch();
-    const week = filterWeek.value;
-    const aes = AE_DATA.filter(ae => !branch || ae.branch === branch);
-    return aes.flatMap(ae => [1,2,3,4,5].map(w => seeded(ae,w)))
-      .filter(r => week === "all" || String(r.week) === week);
+  const [yStr, mStr] = month.split("-");
+  const monthLabel = `${MONTH_NAMES_ID[Number(mStr) - 1] || mStr} ${yStr}`;
+  document.getElementById("cpMonthBadge").textContent = monthLabel;
+
+  const backBtn = document.getElementById("cpBackBtn");
+  const bcBar = document.getElementById("cpBreadcrumbBar");
+  if (drillState.level > 1) {
+    backBtn.classList.remove("d-none");
+    bcBar.classList.remove("d-none");
+    let bcHtml = `<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" onclick="goLevel1()">&larr; Semua Cabang</button>`;
+    if (drillState.level === 2) {
+      bcHtml += `<span class="text-muted">/</span><span class="fw-semibold text-dark">Cabang ${drillState.branch}</span>`;
+    } else {
+      bcHtml += `<span class="text-muted">/</span><button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" onclick="goLevel2('${drillState.branch}')">Cabang ${drillState.branch}</button>`;
+      bcHtml += `<span class="text-muted">/</span><span class="fw-semibold text-dark">${drillState.salesName}</span>`;
+    }
+    bcBar.innerHTML = bcHtml;
+  } else {
+    backBtn.classList.add("d-none");
+    bcBar.classList.add("d-none");
   }
 
-  function aeSummary() {
-    const map = {};
-    rows().forEach(r => {
-      if (!map[r.nip]) map[r.nip] = {...r, week:"all", no_action:0,lost_system:0,lost:0,hot:0,total_cp:0,offside:0};
-      map[r.nip].no_action += r.no_action;
-      map[r.nip].lost_system += r.lost_system;
-      map[r.nip].lost += r.lost;
-      map[r.nip].hot += r.hot;
-      map[r.nip].total_cp += r.total_cp;
-      map[r.nip].offside += r.offside;
-    });
-    return Object.values(map);
+  const titleEl = document.getElementById("cpDynamicTitle");
+  if (drillState.level === 1) titleEl.textContent = "Performance Closing Cold Prospect";
+  else if (drillState.level === 2) titleEl.textContent = `Branch ${drillState.branch}, Performance Cold Prospect`;
+  else titleEl.textContent = `Sales ${drillState.salesName}, Branch ${drillState.branch}, Performance Cold Prospect`;
+
+  const monthRows = data.cpPerformance.filter(r => r.month === month);
+  const periods = buildSixPeriodsForMonth(month);
+  const container = document.getElementById("cpTableContainer");
+
+  if (drillState.level === 1) {
+    const scoped = globalBranch ? monthRows.filter(r => r.branch === globalBranch) : monthRows;
+    const tbodies = periods.map(group => {
+      const pRows = scoped.filter(r => r.periodeKe === group.key);
+      const byBranch = {};
+      pRows.forEach(r => {
+        if (!byBranch[r.branch]) {
+          byBranch[r.branch] = { branch: r.branch, nips: new Set(), pending: 0, lostSys: 0, lost: 0, closing: 0, total: 0 };
+        }
+        byBranch[r.branch].nips.add(r.nip);
+        byBranch[r.branch].pending += r.pending;
+        byBranch[r.branch].lostSys += r.lostSys;
+        byBranch[r.branch].lost += r.lost;
+        byBranch[r.branch].closing += r.closing;
+        byBranch[r.branch].total += r.total;
+      });
+      const list = Object.values(byBranch).sort((a, b) => a.branch.localeCompare(b.branch));
+
+      return `
+        <tbody>
+          <tr>
+            <td colspan="9" class="fw-bold text-start" style="background-color:${group.bg};color:#111827;">
+              Periode ${group.periode} | Status : ${group.status}
+            </td>
+          </tr>
+          ${list.length === 0
+            ? '<tr><td colspan="9" class="text-center text-muted bg-light py-3">Tidak ada input Cold Prospect pada periode minggu ini.</td></tr>'
+            : list.map(row => {
+              const targetCp = calcTargetCp(row.nips.size);
+              const offside = calcOffside(row.total, targetCp);
+              return `
+                <tr>
+                  <td class="text-start fw-medium">${row.branch} | Sales total ${row.nips.size}</td>
+                  <td class="text-center cp-alert-cell">${fmtMetric(row.pending, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lostSys, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lost, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.closing, row.total)}</td>
+                  <td class="text-center fw-semibold">${fmtMetric(row.total, targetCp)}</td>
+                  <td class="text-center">${targetCp}</td>
+                  <td class="text-center cp-alert-cell">${offside}</td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none" onclick="goLevel2('${row.branch}')">Detail</button>
+                  </td>
+                </tr>`;
+            }).join("")}
+        </tbody>`;
+    }).join("");
+
+    container.innerHTML = `
+      <table class="cp-table" style="min-width:960px;">
+        <thead>
+          <tr>
+            <th style="width:24%;">Branch</th>
+            <th>No Action</th>
+            <th>Lost By System</th>
+            <th>Lost</th>
+            <th>Hot</th>
+            <th>Total</th>
+            <th>Target CP</th>
+            <th>Offside</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        ${tbodies}
+      </table>`;
+  } else if (drillState.level === 2) {
+    const branchRows = monthRows.filter(r => r.branch === drillState.branch);
+    const tbodies = periods.map(group => {
+      const pRows = branchRows.filter(r => r.periodeKe === group.key);
+      return `
+        <tbody>
+          <tr>
+            <td colspan="10" class="fw-bold text-start" style="background-color:${group.bg};color:#111827;">
+              Periode ${group.periode} | Status : ${group.status}
+            </td>
+          </tr>
+          ${pRows.length === 0
+            ? '<tr><td colspan="10" class="text-center text-muted bg-light py-3">Tidak ada input Cold Prospect dari sales cabang ini pada periode minggu ini.</td></tr>'
+            : pRows.map(row => {
+              const targetCp = calcTargetCp(1);
+              const offside = calcOffside(row.total, targetCp);
+              return `
+                <tr>
+                  <td class="text-start fw-medium">${row.name}</td>
+                  <td class="text-center text-muted">${row.nip}</td>
+                  <td class="text-center cp-alert-cell">${fmtMetric(row.pending, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lostSys, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lost, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.closing, row.total)}</td>
+                  <td class="text-center fw-semibold">${fmtMetric(row.total, targetCp)}</td>
+                  <td class="text-center">${targetCp}</td>
+                  <td class="text-center cp-alert-cell">${offside}</td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none" onclick="goLevel3('${row.nip}', '${row.name.replace(/'/g, "\\'")}')">Detail</button>
+                  </td>
+                </tr>`;
+            }).join("")}
+        </tbody>`;
+    }).join("");
+
+    container.innerHTML = `
+      <table class="cp-table" style="min-width:1020px;">
+        <thead>
+          <tr>
+            <th style="width:22%;">Sales</th>
+            <th style="width:10%;">NIP</th>
+            <th>No Action</th>
+            <th>Lost By System</th>
+            <th>Lost</th>
+            <th>Hot</th>
+            <th>Total</th>
+            <th>Target CP</th>
+            <th>Offside</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        ${tbodies}
+      </table>`;
+  } else {
+    const aeRows = monthRows.filter(r => r.nip === drillState.nip);
+    const tbodies = periods.map(group => {
+      const pRows = aeRows.filter(r => r.periodeKe === group.key);
+      return `
+        <tbody>
+          <tr>
+            <td colspan="8" class="fw-bold text-start" style="background-color:${group.bg};color:#111827;">
+              Periode ${group.periode} | Status : ${group.status}
+            </td>
+          </tr>
+          ${pRows.length === 0
+            ? '<tr><td colspan="8" class="text-center text-muted bg-light py-3">Tidak ada input Cold Prospect dari sales ini pada periode minggu ini.</td></tr>'
+            : pRows.map(row => {
+              const targetCp = calcTargetCp(1);
+              const offside = calcOffside(row.total, targetCp);
+              return `
+                <tr>
+                  <td class="text-start fw-medium">${group.periode}</td>
+                  <td class="text-center cp-alert-cell">${fmtMetric(row.pending, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lostSys, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.lost, row.total)}</td>
+                  <td class="text-center">${fmtMetric(row.closing, row.total)}</td>
+                  <td class="text-center fw-semibold">${fmtMetric(row.total, targetCp)}</td>
+                  <td class="text-center">${targetCp}</td>
+                  <td class="text-center cp-alert-cell">${offside}</td>
+                </tr>`;
+            }).join("")}
+        </tbody>`;
+    }).join("");
+
+    container.innerHTML = `
+      <table class="cp-table" style="min-width:860px;">
+        <thead>
+          <tr>
+            <th style="width:24%;">Periode</th>
+            <th>No Action</th>
+            <th>Lost By System</th>
+            <th>Lost</th>
+            <th>Hot</th>
+            <th>Total</th>
+            <th>Target CP</th>
+            <th>Offside</th>
+          </tr>
+        </thead>
+        ${tbodies}
+      </table>`;
   }
+}
 
-  function pct(n,d){ return d ? Math.round((n/d)*100) : 0; }
-  function metric(v,t){ return `${v}<div class="text-muted small">${pct(v,t)}%</div>`; }
+window.toggleShowPercent = (checked) => { showPercent = checked; renderCpPerformance(false); };
+window.goLevel1 = () => { drillState = { level: 1, branch: null, nip: null, salesName: null }; renderCpPerformance(false); };
+window.goLevel2 = (branch) => { drillState = { level: 2, branch, nip: null, salesName: null }; renderCpPerformance(false); };
+window.goLevel3 = (nip, salesName) => { drillState = { level: 3, branch: drillState.branch, nip, salesName }; renderCpPerformance(false); };
+window.goBackDrill = () => {
+  if (drillState.level === 3) goLevel2(drillState.branch);
+  else goLevel1();
+};
+window.exportCpCSV = () => {
+  const month = resolveCpMonth();
+  const rows = window.MOBA_SALES_DATA.cpPerformance.filter(r => r.month === month);
+  const headers = ["Bulan", "Periode", "Cabang", "NIP", "Sales", "No Action", "Lost By System", "Lost", "Hot", "Total"];
+  const lines = [headers.join(",")].concat(rows.map(r => [r.month, r.periodeKe, r.branch, r.nip, r.name, r.pending, r.lostSys, r.lost, r.closing, r.total].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `cp_performance_${month}.csv`;
+  a.click();
+};
 
-  function updateKpis(data) {
-    document.getElementById("kpi-sales").textContent = data.length;
-    document.getElementById("kpi-target").textContent = data.filter(r => r.total_cp >= r.target_cp).length;
-    document.getElementById("kpi-hot").textContent = data.reduce((n,r)=>n+r.hot,0);
-    document.getElementById("kpi-lost").textContent = data.reduce((n,r)=>n+r.lost,0);
-  }
-
-  function renderTable(data) {
-    const q = searchSales.value.toLowerCase();
-    let tableRows = data.filter(r => r.sales_name.toLowerCase().includes(q));
-    if (sortState.key) tableRows.sort((a,b)=>((a[sortState.key] > b[sortState.key]) ? 1 : -1) * (sortState.dir === "asc" ? 1 : -1));
-    const cols = [
-      ["sales_name","Sales"],["nip","NIP"],["no_action","No Action"],["lost_system","Lost by System"],["lost","Lost"],["hot","Hot"],["total_cp","Total"],["target_cp","Target CP"],["offside","Offside"]
-    ];
-    aeTable.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle"><thead><tr>${cols.map(c=>`<th class="sortable" data-key="${c[0]}">${c[1]}</th>`).join("")}<th>Detail</th></tr></thead><tbody>${tableRows.map(r=>`<tr><td>${r.sales_name}</td><td>${r.nip}</td><td>${metric(r.no_action,r.total_cp)}</td><td>${metric(r.lost_system,r.total_cp)}</td><td>${metric(r.lost,r.total_cp)}</td><td>${metric(r.hot,r.total_cp)}</td><td>${metric(r.total_cp,r.target_cp)}</td><td>${r.target_cp}</td><td>${r.offside}</td><td><button type="button" class="btn btn-sm btn-outline-primary btn-detail" data-nip="${r.nip}">Detail</button></td></tr>`).join("")}</tbody></table></div>`;
-    aeTable.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click",()=>{ sortState.dir = sortState.key === th.dataset.key && sortState.dir === "asc" ? "desc" : "asc"; sortState.key = th.dataset.key; render(); }));
-  }
-
-  function render() {
-    const data = aeSummary();
-    updateKpis(data);
-    renderTable(data);
-  }
-
-  document.addEventListener("click", e => {
-    const btn = e.target.closest(".btn-detail");
-    if (!btn) return;
-    const r = aeSummary().find(x => x.nip === btn.dataset.nip);
-    document.getElementById("detailName").textContent = r.sales_name;
-    detailRows.innerHTML = [["Nama Sales",r.sales_name],["NIP",r.nip],["Branch",r.branch],["Total CP",metric(r.total_cp,r.target_cp)],["Target CP",r.target_cp],["Offside",r.offside]].map(x=>`<div class="detail-row"><div class="detail-label">${x[0]}</div><div class="detail-value">${x[1]}</div></div>`).join("");
-    const weeks = [1,2,3,4,5].map(w => seeded(AE_DATA.find(a=>a.nip===r.nip), w));
-    detailWeekTable.innerHTML = `<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Minggu</th><th>No Action</th><th>Lost by System</th><th>Lost</th><th>Hot</th><th>Total</th></tr></thead><tbody>${weeks.map(w=>`<tr><td>Minggu ke-${w.week}</td><td>${metric(w.no_action,w.total_cp)}</td><td>${metric(w.lost_system,w.total_cp)}</td><td>${metric(w.lost,w.total_cp)}</td><td>${metric(w.hot,w.total_cp)}</td><td>${metric(w.total_cp,w.target_cp)}</td></tr>`).join("")}</tbody></table></div>`;
-    new bootstrap.Modal(document.getElementById("detailModal")).show();
-  });
-
-  filterWeek.addEventListener("change", render);
-  searchSales.addEventListener("input", render);
-  window.addEventListener("globalBranchChange", render);
-  window.addEventListener("globalPeriodChange", render);
-  render();
-});
+renderLayout();
+renderCpPerformance(true);
+window.addEventListener("globalBranchChange", () => renderCpPerformance(true));
+window.addEventListener("globalPeriodChange", () => renderCpPerformance(false));
 </script>
 </body>
 </html>

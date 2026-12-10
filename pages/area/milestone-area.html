@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milestone Area Branch | Monitoring Area</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+  .moba-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 0.375rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); margin-bottom: 1.25rem; }
+  .moba-card-body { padding: 1rem; }
+  .gantt-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; min-width: 1120px; }
+  .gantt-table th, .gantt-table td { border: 1px solid #dee2e6; padding: 0; text-align: center; }
+  .gantt-table thead th { background: #f8f9fa; font-weight: 700; color: #495057; padding: 8px 6px; font-size: 11px; }
+  .gantt-sticky { position: sticky; left: 0; background: #fff; z-index: 2; text-align: left !important; min-width: 180px; }
+  .gantt-branch-btn {
+    width: 100%; border: 0; background: transparent; padding: 8px 10px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+  }
+  .gantt-branch-btn:hover { background: rgba(239, 246, 255, 0.7); }
+  .gantt-branch-btn:hover .gantt-branch-name { text-decoration: underline; }
+  .gantt-cell-btn {
+    width: 100%; height: 100%; border: 0; padding: 8px 6px; cursor: pointer; display: block;
+    text-align: center; transition: background-color 0.15s ease;
+  }
+  .cell-sesuai { background: #ecfdf5; color: #065f46; }
+  .cell-sesuai:hover { background: #d1fae5; }
+  .cell-belum { background: #fef2f2; color: #991b1b; }
+  .cell-belum:hover { background: #fee2e2; }
+  .cell-hold { background: #fffbeb; color: #92400e; }
+  .cell-hold:hover { background: #fef3c7; }
+  .cell-proyeksi { background: rgba(240, 249, 255, 0.85); color: #075985; }
+  .cell-proyeksi:hover { background: #e0f2fe; }
+  .cell-upcoming { background: rgba(248, 250, 252, 0.8); color: #6c757d; }
+  .cell-upcoming:hover { background: #f1f5f9; }
+  .cell-current-ring { box-shadow: inset 0 0 0 2px #0d6efd; }
+
+  /* Detail Gantt 6-Lane ala MOBA BranchMilestoneDetailPage */
+  .detail-gantt-wrap { overflow-x: auto; border: 1px solid #dee2e6; border-radius: 0.375rem; background: #fff; }
+  .detail-gantt-grid { min-width: max-content; }
+  .dg-row { display: flex; border-bottom: 1px solid #dee2e6; }
+  .dg-row:last-child { border-bottom: 0; }
+  .dg-lane-label {
+    position: sticky; left: 0; z-index: 2; width: 230px; min-width: 230px; flex-shrink: 0;
+    background: #f8f9fa; border-right: 1px solid #dee2e6; padding: 8px 12px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .dg-cell {
+    width: 60px; min-width: 60px; flex-shrink: 0; border-right: 1px solid #edf0f2;
+    padding: 5px 4px; display: flex; align-items: center; justify-content: center;
+  }
+  .dg-cell:last-child { border-right: 0; }
+  .dg-bar {
+    height: 24px; width: 100%; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .dg-bar-hold { border: 1px dashed #f59e0b; background: #fffbeb; color: #92400e; }
+  .dg-mbtn {
+    width: 60px; min-width: 60px; flex-shrink: 0; border: 0; border-right: 1px solid #dee2e6;
+    padding: 6px 4px; text-align: center; cursor: pointer; background: #f8f9fa; color: #495057;
+  }
+  .dg-mbtn:hover { background: #e9ecef; }
+  .dg-mbtn.selected { background: #0d6efd; color: #fff; }
+  .dg-mbtn.current { background: #dbeafe; color: #0d6efd; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container-fluid">
+  <div class="row">
+    <div id="app-sidebar"></div>
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <a href="../../index.html">Dashboard</a><span class="sep">/</span>
+          <a href="./analisa-area-branch.html">Monitoring Area</a><span class="sep">/</span>
+          <span class="text-dark">Milestone Area Branch</span>
+        </div>
+        <h1 class="page-title">Milestone Area Branch (0–36 Bulan)</h1>
+        <p class="page-description">Pelacakan proyeksi format 36 bulan vs histori aktual pembukaan area Primary (read-only). Klik nama branch atau sel bulan untuk membuka Detail Timeline (Gantt Chart &amp; Tabel Detail).</p>
+      </div>
+
+      <div id="milestoneContainer"></div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/moba-area-data.js"></script>
+<script src="../../assets/js/layout.js"></script>
+<script>
+window.BASE = "../../";
+window.ACTIVE_MENU = "area-milestones";
+
+let selectedPlanId = 1;
+let statusFilter = "ALL";
+let searchText = "";
+let yearFilter = 1;
+let detailBranchName = null;
+let detailPeriodFilter = "ALL"; // 'ALL' | 1 | 2 | 3
+let detailViewMode = "gantt";   // 'gantt' | 'table'
+let highlightedAge = null;
+
+const SHORT_MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+function fmtYmCompact(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  return `${SHORT_MON[m - 1] || m} ${String(y).slice(-2)}`;
+}
+
+function formatDateShort(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function statusLabel(st) {
+  if (st === "BELUM_SESUAI") return "Belum Sesuai";
+  if (st === "SESUAI") return "Sesuai";
+  if (st === "MELEBIHI_HOLD") return "Melebihi (Hold)";
+  if (st === "PROYEKSI_BUKA") return "Perlu Buka";
+  return "Mendatang";
+}
+
+function statusPill(st) {
+  if (st === "BELUM_SESUAI") return '<span class="badge rounded-pill" style="background:#fee2e2;color:#991b1b;font-size:10px;">Belum Sesuai</span>';
+  if (st === "SESUAI") return '<span class="badge rounded-pill" style="background:#d1fae5;color:#065f46;font-size:10px;">Sesuai</span>';
+  if (st === "MELEBIHI_HOLD") return '<span class="badge rounded-pill" style="background:#fef3c7;color:#92400e;font-size:10px;">Melebihi (Hold)</span>';
+  if (st === "PROYEKSI_BUKA") return '<span class="badge rounded-pill" style="background:#e0f2fe;color:#075985;font-size:10px;">Perlu Buka</span>';
+  return '<span class="badge rounded-pill bg-light text-muted border" style="font-size:10px;">Mendatang</span>';
+}
+
+function cellClass(st) {
+  if (st === "SESUAI") return "cell-sesuai";
+  if (st === "BELUM_SESUAI") return "cell-belum";
+  if (st === "MELEBIHI_HOLD") return "cell-hold";
+  if (st === "PROYEKSI_BUKA") return "cell-proyeksi";
+  return "cell-upcoming";
+}
+
+function enrichTimelineSteps(branchRow) {
+  const plan = window.MOBA_AREA_DATA.plans.find(p => p.id === branchRow.plan_id) || window.MOBA_AREA_DATA.plans[0];
+  const primaryAreas = window.MOBA_AREA_DATA.branchAreas.filter(
+    a => a.branch_name === branchRow.branch_name && a.kategori_area === "Primary"
+  );
+  let permitSaldo = 0;
+  return branchRow.timeline.map((t, idx) => {
+    const planStep = plan.rows[idx] || { area_permitted: 0, area_built: 0, area_opened: 0 };
+    permitSaldo += (planStep.area_permitted || 0) - (planStep.area_opened || 0);
+    const prevAct = idx > 0 ? (branchRow.timeline[idx - 1].actualCum ?? 0) : 0;
+    const actualStep = t.actualCum !== null ? Math.max(0, t.actualCum - prevAct) : 0;
+    const openedList = primaryAreas.filter(a => a.open_area.slice(0, 7) === t.ym);
+    const opYear = t.age === 0 ? 1 : Math.ceil(t.age / 12);
+    const isHold = branchRow.status === "MELEBIHI_HOLD" && t.age >= branchRow.branch_age_month && t.targetCum < branchRow.actual_primary_area;
+    return {
+      ...t,
+      opYear,
+      permitSaldo: Math.max(0, permitSaldo),
+      actualStep,
+      openedList,
+      isHold,
+      isCurrent: t.age === branchRow.branch_age_month
+    };
+  });
+}
+
+function renderDetailGantt(branchRow, visibleSteps) {
+  // Group visibleSteps by opYear for top header
+  const groups = [];
+  visibleSteps.forEach(s => {
+    let g = groups.find(x => x.year === s.opYear);
+    if (!g) { g = { year: s.opYear, steps: [] }; groups.push(g); }
+    g.steps.push(s);
+  });
+
+  const activeStep = visibleSteps.find(s => s.age === highlightedAge)
+    || visibleSteps.find(s => s.isCurrent)
+    || visibleSteps[0];
+
+  const lanes = [
+    {
+      label: "1. Jumlah Area Permit",
+      sub: "Prioritas Tugas &bull; WO Permit",
+      render: (s) => {
+        if (s.woPermit <= 0 && !s.isHold) return "";
+        if (s.isHold) return `<div class="dg-bar dg-bar-hold" title="Bulan ${s.age}: Hold 0 WO">Hold 0</div>`;
+        return `<div class="dg-bar" style="background:#6366f1;color:#fff;" title="Bulan ${s.age}: Permit +${s.woPermit}">+${s.woPermit}</div>`;
+      }
+    },
+    {
+      label: "Area Sudah Dipermit",
+      sub: "Saldo izin siap bangun/buka",
+      render: (s) => {
+        if (s.permitSaldo <= 0) return "";
+        return `<div class="dg-bar" style="height:20px;background:#e2e8f0;color:#1e293b;border:1px solid #cbd5e1;" title="Saldo Dipermit: ${s.permitSaldo}">${s.permitSaldo}</div>`;
+      }
+    },
+    {
+      label: "2. Area Dibangun",
+      sub: "Prioritas Tugas &bull; Bangun fisik",
+      render: (s) => {
+        if (s.built <= 0 && !s.isHold) return "";
+        if (s.isHold) return `<div class="dg-bar dg-bar-hold" title="Bulan ${s.age}: Hold 0">Hold 0</div>`;
+        return `<div class="dg-bar" style="background:#f59e0b;color:#fff;" title="Bulan ${s.age}: Bangun +${s.built}">+${s.built}</div>`;
+      }
+    },
+    {
+      label: "3. Harus Dibuka / Jual",
+      sub: "Prioritas Tugas &bull; Target Buka/Jual",
+      render: (s) => {
+        if (s.opened <= 0 && !s.isHold) return "";
+        if (s.isHold) return `<div class="dg-bar dg-bar-hold" title="Bulan ${s.age}: Hold 0">Hold 0</div>`;
+        return `<div class="dg-bar" style="background:#059669;color:#fff;" title="Bulan ${s.age}: Buka +${s.opened}">+${s.opened}</div>`;
+      }
+    },
+    {
+      label: "Aktual Open Area",
+      sub: "Histori pembukaan nyata",
+      render: (s) => {
+        if (s.actualStep <= 0) return "";
+        return `<div class="dg-bar" style="background:#0d6efd;color:#fff;" title="Aktual buka +${s.actualStep} area">+${s.actualStep}</div>`;
+      }
+    },
+    {
+      label: "Posisi Saat Ini / Dimiliki",
+      sub: "Kumulatif &amp; Status Hold",
+      render: (s) => {
+        const bg = s.status === "BELUM_SESUAI" ? "#fee2e2;color:#991b1b;border:1px solid #fecaca"
+          : s.status === "SESUAI" ? "#d1fae5;color:#065f46;border:1px solid #a7f3d0"
+          : s.status === "MELEBIHI_HOLD" ? "#fef3c7;color:#92400e;border:1px solid #fde68a"
+          : "#f1f5f9;color:#475569;border:1px solid #e2e8f0";
+        const val = s.actualCum !== null ? `${s.actualCum}/${s.targetCum}` : `${branchRow.actual_primary_area}/${s.targetCum}`;
+        return `<div class="dg-bar" style="background:${bg};">${val}</div>`;
+      }
+    }
+  ];
+
+  return `
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 bg-light border rounded mb-3" style="font-size:11px;">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <strong>Legenda Gantt:</strong>
+        <span><span class="badge me-1" style="background:#6366f1;">&nbsp;</span>Area Permit</span>
+        <span><span class="badge me-1" style="background:#94a3b8;">&nbsp;</span>Sudah Dipermit</span>
+        <span><span class="badge me-1" style="background:#f59e0b;">&nbsp;</span>Area Dibangun</span>
+        <span><span class="badge me-1" style="background:#059669;">&nbsp;</span>Harus Dibuka / Jual</span>
+        <span><span class="badge bg-primary me-1">&nbsp;</span>Aktual Open Area</span>
+        <span><span class="badge border border-warning text-warning bg-light me-1">&nbsp;</span>Hold (0 WO)</span>
+      </div>
+      <span class="text-muted">Klik kolom bulan pada Gantt untuk melihat detail bulan tersebut.</span>
+    </div>
+
+    <div class="detail-gantt-wrap mb-3">
+      <div class="detail-gantt-grid">
+        <div class="dg-row" style="background:#f8f9fa;">
+          <div class="dg-lane-label">
+            <div class="fw-bold text-uppercase" style="font-size:11px;">Tahapan / Alur Area</div>
+            <div class="text-muted" style="font-size:10px;">Prioritas Tugas &amp; Realisasi 0–36 Bln</div>
+          </div>
+          <div>
+            <div class="d-flex border-bottom">
+              ${groups.map(g => `
+                <div style="width:${g.steps.length * 60}px;background:#fffbeb;font-size:10.5px;" class="border-end px-2 py-1 text-center fw-bold">
+                  Tahun ${g.year} (${g.year === 1 ? "Bln 0–12" : g.year === 2 ? "Bln 13–24" : "Bln 25–36"})
+                </div>
+              `).join("")}
+            </div>
+            <div class="d-flex">
+              ${visibleSteps.map(s => {
+                const isSel = activeStep && activeStep.age === s.age;
+                const cls = isSel ? "selected" : s.isCurrent ? "current" : "";
+                return `
+                  <button type="button" class="dg-mbtn ${cls}" onclick="selectGanttAge(${s.age})">
+                    <div class="fw-bold" style="font-size:11px;">B${s.age}</div>
+                    <div style="font-size:9.5px;opacity:0.85;">${fmtYmCompact(s.ym)}</div>
+                  </button>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+
+        ${lanes.map(lane => `
+          <div class="dg-row">
+            <div class="dg-lane-label" style="background:#fff;">
+              <div class="fw-semibold text-dark" style="font-size:11.5px;">${lane.label}</div>
+              <div class="text-muted" style="font-size:10px;">${lane.sub}</div>
+            </div>
+            <div class="d-flex">
+              ${visibleSteps.map(s => {
+                const isSel = activeStep && activeStep.age === s.age;
+                return `<div class="dg-cell" style="${isSel ? "background:rgba(239,246,255,0.7);" : ""}">${lane.render(s)}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    ${activeStep ? `
+      <div class="p-3 border rounded bg-light" style="font-size:12px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <strong>Inspeksi Bulan ke-${activeStep.age} (${activeStep.ym})</strong>
+            ${activeStep.isCurrent ? '<span class="badge bg-primary ms-1">Bulan Saat Ini</span>' : ""}
+          </div>
+          ${statusPill(activeStep.status)}
+        </div>
+        <div class="row g-2 mono">
+          <div class="col-6 col-md-2"><b>Permit:</b> ${activeStep.isHold ? "Hold (0)" : activeStep.woPermit}</div>
+          <div class="col-6 col-md-2"><b>Sudah Dipermit:</b> ${activeStep.permitSaldo}</div>
+          <div class="col-6 col-md-2"><b>Dibangun:</b> ${activeStep.isHold ? "Hold (0)" : activeStep.built}</div>
+          <div class="col-6 col-md-2"><b>Dibuka/Jual:</b> ${activeStep.isHold ? "Hold (0)" : activeStep.opened}</div>
+          <div class="col-6 col-md-2"><b>Aktual / Target:</b> ${activeStep.actualCum ?? branchRow.actual_primary_area} / ${activeStep.targetCum}</div>
+          <div class="col-6 col-md-2"><b>Area Dibuka:</b> ${activeStep.openedList.map(a => a.nama_area).join(", ") || "—"}</div>
+        </div>
+      </div>` : ""}`;
+}
+
+function renderDetailTable(branchRow, visibleSteps) {
+  return `
+    <div class="table-responsive border rounded">
+      <table class="table table-sm table-hover align-middle mb-0" style="font-size:12px;min-width:1080px;">
+        <thead class="table-light">
+          <tr>
+            <th>Tahun / Bulan</th>
+            <th class="text-center">Umur</th>
+            <th>Kalender</th>
+            <th class="text-end">Permit (WO)</th>
+            <th class="text-end">Sudah Dipermit</th>
+            <th class="text-end">Dibangun</th>
+            <th class="text-end">Dibuka / Jual</th>
+            <th class="text-end">Aktual Kumulatif</th>
+            <th class="text-end">Target Dimiliki</th>
+            <th class="text-end">Gap</th>
+            <th class="text-center">Status</th>
+            <th>Area Dibuka (Histori)</th>
+          </tr>
+        </thead>
+        <tbody class="mono">
+          ${visibleSteps.map(s => `
+            <tr class="${s.isCurrent ? "table-primary" : ""}">
+              <td style="font-family:Inter,sans-serif;">
+                <strong>Tahun ${s.opYear}</strong> &bull; Bln ${s.age === 0 ? 0 : ((s.age - 1) % 12) + 1}
+                ${s.isCurrent ? '<span class="badge bg-primary ms-1" style="font-size:9px;">Saat Ini</span>' : ""}
+              </td>
+              <td class="text-center">B${s.age}</td>
+              <td>${fmtYmCompact(s.ym)}</td>
+              <td class="text-end">${s.isHold ? '<span class="text-warning">Hold (0)</span>' : s.woPermit}</td>
+              <td class="text-end">${s.permitSaldo}</td>
+              <td class="text-end">${s.isHold ? '<span class="text-warning">Hold (0)</span>' : s.built}</td>
+              <td class="text-end">${s.isHold ? '<span class="text-warning">Hold (0)</span>' : s.opened}</td>
+              <td class="text-end fw-bold text-primary">
+                ${s.actualCum !== null ? s.actualCum : "—"}
+                ${s.actualStep > 0 ? `<div class="text-success" style="font-size:10px;">+${s.actualStep} bln ini</div>` : ""}
+              </td>
+              <td class="text-end fw-semibold">${s.targetCum}</td>
+              <td class="text-end fw-bold ${s.gap === null ? "text-muted" : s.gap < 0 ? "text-danger" : s.gap === 0 ? "text-success" : "text-warning"}">
+                ${s.gap === null ? "—" : s.gap > 0 ? `+${s.gap}` : s.gap}
+              </td>
+              <td class="text-center" style="font-family:Inter,sans-serif;">${statusPill(s.status)}</td>
+              <td style="font-family:Inter,sans-serif;font-size:11px;">
+                ${s.openedList.length > 0 ? s.openedList.map(a => `<span class="badge bg-light text-dark border me-1">${a.kode_area} (${a.nama_area})</span>`).join("") : '<span class="text-muted">—</span>'}
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderDetailView(branchRow) {
+  const allSteps = enrichTimelineSteps(branchRow);
+  const visibleSteps = detailPeriodFilter === "ALL"
+    ? allSteps
+    : allSteps.filter(s => s.opYear === detailPeriodFilter);
+
+  return `
+    <div class="moba-card">
+      <div class="moba-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <button type="button" class="btn btn-outline-secondary btn-sm mb-2" onclick="closeDetail()">&larr; Kembali ke Matriks Milestone</button>
+          <h2 class="h5 fw-bold mb-1">Detail Timeline (0–36 Bulan) — Cabang ${branchRow.branch_name}</h2>
+          <p class="text-muted mb-0" style="font-size:12px;">
+            Regional: <b>${branchRow.regional}</b> &bull; Mulai Buka: <b>${branchRow.first_subscribe_date}</b> &bull; Umur Saat Ini: <b>Bulan ke-${branchRow.branch_age_month}</b> &bull; Format Acuan: <b>${branchRow.plan_scenario}</b>
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <div class="text-center px-3 py-2 bg-light rounded border">
+            <div class="text-muted fw-bold" style="font-size:10px;">AKTUAL PRIMARY</div>
+            <div class="fw-bold text-primary mono">${branchRow.actual_primary_area}</div>
+          </div>
+          <div class="text-center px-3 py-2 bg-light rounded border">
+            <div class="text-muted fw-bold" style="font-size:10px;">TARGET SAAT INI</div>
+            <div class="fw-bold mono">${branchRow.target_primary_area}</div>
+          </div>
+          <div class="text-center px-3 py-2 bg-light rounded border">
+            <div class="text-muted fw-bold" style="font-size:10px;">TARGET 36 BLN</div>
+            <div class="fw-bold mono" style="color:#4f46e5;">${branchRow.target_month36_primary_area}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="moba-card">
+      <div class="moba-card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex flex-wrap gap-1">
+            ${[
+              { val: "ALL", label: "Semua (Bln 0–36)" },
+              { val: 1, label: "Tahun 1 (Bln 0–12)" },
+              { val: 2, label: "Tahun 2 (Bln 13–24)" },
+              { val: 3, label: "Tahun 3 (Bln 25–36)" }
+            ].map(opt => `
+              <button type="button" class="btn btn-sm ${detailPeriodFilter === opt.val ? "btn-primary" : "btn-outline-secondary"}" style="font-size:12px;" onclick="setDetailPeriod(${typeof opt.val === "number" ? opt.val : `'ALL'`})">
+                ${opt.label}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="btn-group btn-group-sm" role="group" aria-label="Mode tampilan Detail Timeline">
+            <button type="button" class="btn ${detailViewMode === "gantt" ? "btn-primary" : "btn-outline-secondary"} fw-semibold" onclick="setDetailViewMode('gantt')">Gantt Chart</button>
+            <button type="button" class="btn ${detailViewMode === "table" ? "btn-primary" : "btn-outline-secondary"} fw-semibold" onclick="setDetailViewMode('table')">Tabel Detail</button>
+          </div>
+        </div>
+
+        ${detailViewMode === "gantt" ? renderDetailGantt(branchRow, visibleSteps) : renderDetailTable(branchRow, visibleSteps)}
+      </div>
+    </div>`;
+}
+
+function renderMatrixView() {
+  const data = window.MOBA_AREA_DATA;
+  const globalBranch = getGlobalBranch();
+  const q = searchText.trim().toLowerCase();
+  const rows = data.computeBranchTargets(selectedPlanId, globalBranch).filter(r => {
+    if (statusFilter !== "ALL" && r.status !== statusFilter) return false;
+    if (q) return r.branch_name.toLowerCase().includes(q) || r.regional.toLowerCase().includes(q);
+    return true;
+  });
+
+  if (detailBranchName) {
+    const found = rows.find(r => r.branch_name === detailBranchName) || data.computeBranchTargets(selectedPlanId, "").find(r => r.branch_name === detailBranchName);
+    if (found) return renderDetailView(found);
+  }
+
+  const belum = rows.filter(r => r.status === "BELUM_SESUAI").length;
+  const sesuai = rows.filter(r => r.status === "SESUAI").length;
+  const hold = rows.filter(r => r.status === "MELEBIHI_HOLD").length;
+  const actSum = rows.reduce((s, r) => s + r.actual_primary_area, 0);
+  const tgtCur = rows.reduce((s, r) => s + r.target_primary_area, 0);
+  const tgt36 = rows.reduce((s, r) => s + r.target_month36_primary_area, 0);
+  const gapSum = rows.reduce((s, r) => s + r.gap_area, 0);
+
+  const minAge = yearFilter === 1 ? 0 : yearFilter === 2 ? 13 : 25;
+  const maxAge = yearFilter === 1 ? 12 : yearFilter === 2 ? 24 : 36;
+  const ages = Array.from({ length: maxAge - minAge + 1 }, (_, i) => minAge + i);
+
+  return `
+    <div class="row row-cols-2 row-cols-md-4 g-3 mb-3">
+      <div class="col"><div class="kpi-card mono h-100"><div class="kpi-label">Total Branch</div><div class="kpi-value">${rows.length}</div><div class="text-muted small mt-1">${belum} Belum Sesuai · ${sesuai} Sesuai · ${hold} Hold</div></div></div>
+      <div class="col"><div class="kpi-card mono h-100"><div class="kpi-label text-primary">Aktual vs Target Berjalan</div><div class="kpi-value text-primary">${actSum} / ${tgtCur}</div><div class="text-muted small mt-1">Area primary kumulatif s.d. umur saat ini</div></div></div>
+      <div class="col"><div class="kpi-card mono h-100"><div class="kpi-label" style="color:#4f46e5;">Target Penuh 36 Bulan</div><div class="kpi-value" style="color:#4f46e5;">${tgt36}</div><div class="text-muted small mt-1">${tgt36 > 0 ? ((actSum / tgt36) * 100).toFixed(1).replace(".", ",") : "0"}% terhadap target akhir</div></div></div>
+      <div class="col"><div class="kpi-card mono h-100"><div class="kpi-label">Selisih Milestone Saat Ini</div><div class="kpi-value ${gapSum < 0 ? "text-danger" : gapSum === 0 ? "text-success" : "text-warning"}">${gapSum > 0 ? `+${gapSum}` : gapSum}</div><div class="text-muted small mt-1">Akumulasi deviasi seluruh branch</div></div></div>
+    </div>
+
+    <div class="moba-card">
+      <div class="moba-card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-0">Milestone Area Branch (0–36 Bulan)</h2>
+            <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+              Pelacakan proyeksi format 36 bulan vs histori aktual pembukaan area <strong>Primary</strong> berdasarkan tanggal <code>open_area</code> per ${formatDateShort(data.asOfDate)}.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" style="font-size:12px;" onclick="exportMilestoneCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-3">
+          <select class="form-select form-select-sm fw-semibold text-primary" style="width:auto;" onchange="onPlanChange(this.value)">
+            ${data.plans.map(p => `<option value="${p.id}" ${selectedPlanId === p.id ? "selected" : ""}>Format: ${p.scenario}</option>`).join("")}
+          </select>
+          <input type="text" class="form-control form-control-sm" style="width:220px;" placeholder="Cari branch..." value="${escapeHtmlAttr(searchText)}" oninput="onSearchChange(this.value)">
+          <select class="form-select form-select-sm" style="width:auto;" onchange="onStatusChange(this.value)">
+            <option value="ALL" ${statusFilter === "ALL" ? "selected" : ""}>Semua Status</option>
+            <option value="BELUM_SESUAI" ${statusFilter === "BELUM_SESUAI" ? "selected" : ""}>Belum Sesuai</option>
+            <option value="SESUAI" ${statusFilter === "SESUAI" ? "selected" : ""}>Sesuai</option>
+            <option value="MELEBIHI_HOLD" ${statusFilter === "MELEBIHI_HOLD" ? "selected" : ""}>Melebihi (Hold)</option>
+          </select>
+        </div>
+
+        <div class="rounded bg-light border p-3 mb-3" style="font-size:11px;color:#495057;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <strong class="text-dark">Keterangan Status:</strong>
+              <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#ef4444;"></span> Belum Sesuai (Aktual &lt; Target)</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#10b981;"></span> Sesuai (Aktual = Target)</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#f59e0b;"></span> Melebihi (Hold)</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="rounded-circle d-inline-block" style="width:10px;height:10px;background:#0ea5e9;"></span> Perlu Buka (Proyeksi Target &gt; Aktual)</span>
+              <span class="d-inline-flex align-items-center gap-1"><span class="d-inline-block border border-2 border-primary bg-white rounded-1" style="width:12px;height:12px;"></span> Umur bulan berjalan</span>
+            </div>
+            <span class="text-muted">Format sel matriks: Aktual Kumulatif / Target Kumulatif</span>
+          </div>
+          <div class="border-top pt-2">
+            <div class="fw-semibold text-dark mb-1">Hint Cara Membaca Matriks:</div>
+            <ul class="row row-cols-1 row-cols-md-2 g-1 mb-0 ps-3" style="list-style:disc;">
+              <li class="col"><strong>Baris &amp; Kolom:</strong> Setiap baris mewakili satu <strong>Branch</strong>, sedangkan kolom <strong>Bln 0 – Bln 36</strong> mengikuti umur operasional branch per periode Tahun 1, Tahun 2, dan Tahun 3.</li>
+              <li class="col"><strong>Arti Angka (A/T &amp; +N):</strong> Angka kiri (<strong>A</strong>) = <em>aktual kumulatif</em> area Primary yang dibuka; angka kanan (<strong>T</strong>) = <em>target kumulatif</em> format acuan; <strong>+N</strong> = area baru yang dibuka pada bulan itu.</li>
+              <li class="col"><strong>Proyeksi Bulan Selanjutnya:</strong> Garis biru menandai <strong>umur branch saat ini</strong>; bulan setelahnya tetap menampilkan <em>Melebihi (Hold)</em> selama aktual masih melampaui target, dan berubah menjadi <em>Perlu Buka</em> saat target melampaui aktual.</li>
+              <li class="col"><strong>Klik Branch / Sel Bulan:</strong> Klik nama <strong>Branch</strong> atau sel bulan untuk membuka <strong>Detail Timeline (0–36 Bulan)</strong> lengkap dengan bulan &amp; tahun kalender serta prediksi kapan harus mulai Permit, Bangun, dan Buka / Jual.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex flex-wrap align-items-center gap-1">
+            <span class="fw-semibold me-1" style="font-size:12px;">Periode Tahun Operasional:</span>
+            ${[1, 2, 3].map(yr => `
+              <button type="button" class="btn btn-sm ${yearFilter === yr ? "btn-primary" : "btn-outline-secondary"}" style="font-size:12px;" onclick="onYearFilter(${yr})">
+                Tahun ${yr} (${yr === 1 ? "Bln 0–12" : yr === 2 ? "Bln 13–24" : "Bln 25–36"})
+              </button>
+            `).join("")}
+          </div>
+          <span class="text-muted" style="font-size:11px;">Klik nama branch atau sel bulan untuk membuka halaman detail timeline lengkap beserta prediksi jadwal buka area.</span>
+        </div>
+
+        <div class="table-responsive border rounded">
+          <table class="gantt-table">
+            <thead>
+              <tr>
+                <th class="gantt-sticky">BRANCH</th>
+                <th style="min-width:80px;">UMUR</th>
+                <th style="min-width:110px;">STATUS</th>
+                ${ages.map(age => `<th style="min-width:54px;">Bln ${age}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0
+                ? `<tr><td colspan="${ages.length + 3}" class="text-center text-muted py-4">Tidak ada branch yang sesuai dengan filter.</td></tr>`
+                : rows.map(r => `
+                  <tr>
+                    <td class="gantt-sticky">
+                      <button type="button" class="gantt-branch-btn" onclick="openDetail('${r.branch_name}', null)">
+                        <div>
+                          <div class="gantt-branch-name fw-semibold text-primary" style="font-size:12px;">${r.branch_name}</div>
+                          <div class="text-muted" style="font-size:11px;">${formatDateShort(r.first_subscribe_date)}</div>
+                        </div>
+                        <span class="text-muted" style="font-size:14px;">&rsaquo;</span>
+                      </button>
+                    </td>
+                    <td class="mono" style="padding:6px 8px;">
+                      <div class="fw-semibold text-dark">${r.branch_age_month} bln</div>
+                      <div class="text-muted" style="font-size:10px;">${r.actual_primary_area}/${r.target_primary_area}</div>
+                    </td>
+                    <td style="padding:6px 8px;">${statusPill(r.status)}</td>
+                    ${ages.map(age => {
+                      const t = r.timeline[age];
+                      const prevAct = age > 0 ? (r.timeline[age - 1].actualCum ?? 0) : 0;
+                      const stepAdd = t.actualCum !== null ? Math.max(0, t.actualCum - prevAct) : 0;
+                      const actVal = t.actualCum !== null ? t.actualCum : r.actual_primary_area;
+                      const ringCls = age === r.branch_age_month ? "cell-current-ring" : "";
+                      const predParts = [
+                        t.woPermit > 0 ? `Permit +${t.woPermit}` : "",
+                        t.built > 0 ? `Bangun +${t.built}` : "",
+                        t.opened > 0 ? `Buka / Jual +${t.opened}` : ""
+                      ].filter(Boolean);
+                      const predLine = predParts.length > 0 ? ` | Prediksi: ${predParts.join(", ")}` : "";
+                      return `
+                        <td>
+                          <button type="button" class="gantt-cell-btn ${cellClass(t.status)} ${ringCls}"
+                            title="${r.branch_name} • Bulan ke-${t.age} (${t.ym}) | Aktual: ${actVal} | Target: ${t.targetCum} | Status: ${statusLabel(t.status)}${predLine}"
+                            onclick="openDetail('${r.branch_name}', ${age})">
+                            <div class="fw-bold" style="font-size:11px;">${actVal}/${t.targetCum}</div>
+                            ${stepAdd > 0 ? `<div style="font-size:10px;opacity:0.8;">+${stepAdd}</div>` : ""}
+                          </button>
+                        </td>`;
+                    }).join("")}
+                  </tr>
+                `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMilestone() {
+  document.getElementById("milestoneContainer").innerHTML = renderMatrixView();
+}
+
+window.onPlanChange = (v) => { selectedPlanId = Number(v); renderMilestone(); };
+window.onStatusChange = (v) => { statusFilter = v; renderMilestone(); };
+window.onSearchChange = (v) => { searchText = v; renderMilestone(); };
+window.onYearFilter = (yr) => { yearFilter = yr; renderMilestone(); };
+window.openDetail = (name, age) => { detailBranchName = name; highlightedAge = age; renderMilestone(); };
+window.closeDetail = () => { detailBranchName = null; highlightedAge = null; renderMilestone(); };
+window.setDetailPeriod = (p) => { detailPeriodFilter = p; renderMilestone(); };
+window.setDetailViewMode = (m) => { detailViewMode = m; renderMilestone(); };
+window.selectGanttAge = (age) => { highlightedAge = age; renderMilestone(); };
+window.exportMilestoneCSV = () => {
+  const rows = window.MOBA_AREA_DATA.computeBranchTargets(selectedPlanId, getGlobalBranch());
+  const headers = ["Branch", "Regional", "Umur (Bulan)", "Aktual Primary", "Target Saat Ini", "Target 36 Bulan", "Status"];
+  const lines = [headers.join(",")].concat(rows.map(r => [
+    r.branch_name, r.regional, r.branch_age_month, r.actual_primary_area, r.target_primary_area, r.target_month36_primary_area, r.status
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `milestone_area_branch_plan_${selectedPlanId}.csv`;
+  a.click();
+};
+
+renderLayout();
+renderMilestone();
+window.addEventListener("globalBranchChange", () => { detailBranchName = null; renderMilestone(); });
+</script>
+</body>
+</html>

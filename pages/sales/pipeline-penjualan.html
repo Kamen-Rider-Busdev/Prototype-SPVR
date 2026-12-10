@@ -8,10 +8,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../assets/css/style.css">
 <style>
-  .chart-container {
-    height: 300px;
-    margin-bottom: 20px;
-  }
+  .moba-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 0.375rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); margin-bottom: 1.25rem; }
+  .moba-card-header { padding: 1rem; border-bottom: 1px solid #dee2e6; }
+  .moba-card-body { padding: 1rem; }
+  .col-hp-head { background-color: rgba(239, 246, 255, 0.85) !important; color: #1e3a8a !important; }
+  .col-hp-cell { background-color: rgba(239, 246, 255, 0.35) !important; color: #0d6efd !important; font-weight: 600; }
+  .col-pra-head { background-color: rgba(255, 251, 235, 0.9) !important; color: #78350f !important; }
+  .col-pra-cell { background-color: rgba(255, 251, 235, 0.4) !important; color: #b45309 !important; font-weight: 600; }
+  .erp-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .erp-table th, .erp-table td { border-bottom: 1px solid #dee2e6; padding: 8px 10px; }
+  .erp-table thead th { background: #f8f9fa; font-size: 11px; text-transform: uppercase; font-weight: 600; color: #495057; }
+  .erp-table tbody tr:hover { background-color: #f8f9fa; }
+  .erp-table tfoot td { background: #f3f4f6; font-weight: 700; border-top: 2px solid #dee2e6; }
 </style>
 </head>
 <body>
@@ -24,141 +32,154 @@
       <div class="page-header">
         <div class="page-breadcrumb">
           <a href="../../index.html">Dashboard</a><span class="sep">/</span>
-          <a href="./retention.html">Monitoring Sales</a><span class="sep">/</span>
+          <a href="./ringkasan-customer.html">Monitoring Sales</a><span class="sep">/</span>
           <span class="text-dark">Pipeline Penjualan</span>
         </div>
-        <h1 class="page-title">Monitoring Pipeline Penjualan</h1>
-        <p class="page-description">Monitoring perkembangan prospek pelanggan pada seluruh tahapan proses penjualan.</p>
+        <h1 class="page-title">Sales Pipeline</h1>
+        <p class="page-description">Monitoring alur penjualan: Cold Prospect (CP), Proggres HP (Input), Proggres (Pra_Wo), Total Closing, dan pencapaian Threshold per cabang dan AE.</p>
       </div>
 
-      <div class="moba-subtab-wrap">
-        <ul class="nav nav-tabs" id="pipelineTabs" role="tablist" aria-label="Tahapan Pipeline">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="cp-tab" data-bs-toggle="tab" data-bs-target="#cp-content" type="button" role="tab" aria-controls="cp-content" aria-selected="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
-              <span>Cold Prospect</span>
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link" id="hp-tab" data-bs-toggle="tab" data-bs-target="#hp-content" type="button" role="tab" aria-controls="hp-content" aria-selected="false">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-              <span>Hot Prospect</span>
-            </button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link" id="progress-tab" data-bs-toggle="tab" data-bs-target="#progress-content" type="button" role="tab" aria-controls="progress-content" aria-selected="false">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-              <span>Progress</span>
-            </button>
-          </li>
-        </ul>
+      <!-- Header & Filter Card ala MOBA SalesPipelineView -->
+      <div class="moba-card">
+        <div class="moba-card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <h2 class="h6 fw-bold mb-0">Sales Pipeline — Pencapaian Progres</h2>
+                <span class="badge bg-primary" style="font-size:10px;" id="pipelineRealtimeBadge">Realtime</span>
+              </div>
+              <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+                Monitoring alur penjualan realtime: <b>CP (Cold Prospect)</b> &amp; <b>Closing</b> bulan berjalan (orientasi Payment 1 terbayar), serta pipeline aktif berjalan <b>Proggres HP (Input)</b> &amp; <b>Proggres (Pra_Wo / Paid)</b> terhadap <b>Threshold</b> target.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm fw-medium" style="font-size:12px;" onclick="exportBranchCSV()">Export Cabang</button>
+              <button type="button" class="btn btn-outline-success btn-sm fw-medium" style="font-size:12px;" onclick="exportAeCSV()">Export Sales / AE</button>
+            </div>
+          </div>
+
+          <div class="row g-2 pt-3 border-top">
+            <div class="col-12 col-md-4">
+              <label class="form-label text-muted fw-bold mb-1" style="font-size:11px;">1. STATUS PEGAWAI (AE)</label>
+              <select id="statusFilter" class="form-select form-select-sm" onchange="onStatusFilterChange(this.value)">
+                <option value="ALL">— Semua Status Pegawai —</option>
+                <option value="Aktif">Pegawai Aktif</option>
+                <option value="Probation">Probation / Training</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-8">
+              <label class="form-label text-muted fw-bold mb-1" style="font-size:11px;">2. CARI NAMA / NIP AE</label>
+              <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Ketik nama AE atau NIP..." oninput="onSearchChange(this.value)">
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="tab-content" id="pipelineTabContent">
-
-        <!-- COLD PROSPECT -->
-        <div class="tab-pane fade show active" id="cp-content" role="tabpanel" aria-labelledby="cp-tab">
-          <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Total Cold Prospect</div>
-                <div class="kpi-value text-primary" id="kpiCpTotal">0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card mb-3">
-            <div class="filter-bar mb-3 d-flex flex-wrap gap-2">
-              <select class="form-select form-select-sm w-auto" id="filterCpSales" aria-label="Filter Sales Cold Prospect">
-                <option value="">Semua Sales</option>
-              </select>
-              <select class="form-select form-select-sm w-auto" id="filterCpPeriode" aria-label="Filter Periode Cold Prospect">
-                <option value="">Semua Waktu</option>
-                <option value="this_week">This Week</option>
-                <option value="last_week">Last Week</option>
-                <option value="more_than_2_weeks">More Than 2 Weeks Ago</option>
-              </select>
-            </div>
-
-            <div class="chart-container">
-              <canvas id="cpChart"></canvas>
-            </div>
-
-            <div id="cpTable"></div>
+      <!-- 5 KPI Cards ala MOBA (5x1) -->
+      <div class="row row-cols-2 row-cols-md-5 g-3 mb-3">
+        <div class="col">
+          <div class="kpi-card mono h-100">
+            <div class="kpi-label">CP (Cold Prospect)</div>
+            <div class="kpi-value" id="kpiCp">0</div>
           </div>
         </div>
-
-        <!-- HOT PROSPECT -->
-        <div class="tab-pane fade" id="hp-content" role="tabpanel" aria-labelledby="hp-tab">
-          <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Total Belum Ditindaklanjuti</div>
-                <div class="kpi-value text-warning" id="kpiHpPending">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Total Hot Prospect</div>
-                <div class="kpi-value text-primary" id="kpiHpTotal">0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card mb-3">
-            <div class="filter-bar mb-3 d-flex flex-wrap gap-2">
-              <select class="form-select form-select-sm w-auto" id="filterHpMinggu" aria-label="Filter Minggu Hot Prospect">
-                <option value="">Semua Minggu</option>
-                <option value="1">Minggu 1</option>
-                <option value="2">Minggu 2</option>
-                <option value="3">Minggu 3</option>
-                <option value="4">Minggu 4</option>
-                <option value="5">Minggu 5</option>
-              </select>
-              <select class="form-select form-select-sm w-auto" id="filterHpStatus" aria-label="Filter Status Hot Prospect">
-                <option value="">Semua Status</option>
-              </select>
-            </div>
-            <div id="hpTable"></div>
+        <div class="col">
+          <div class="kpi-card mono h-100">
+            <div class="kpi-label">Proggres HP (Input)</div>
+            <div class="kpi-value text-primary" id="kpiHp">0</div>
           </div>
         </div>
-
-        <!-- PROGRESS -->
-        <div class="tab-pane fade" id="progress-content" role="tabpanel" aria-labelledby="progress-tab">
-          <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Total Progress Prospect</div>
-                <div class="kpi-value text-primary" id="kpiProgressTotal">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Menunggu Penjadwalan</div>
-                <div class="kpi-value text-warning" id="kpiProgressSchedule">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-md-3">
-              <div class="kpi-card mono">
-                <div class="kpi-label">Menunggu Payment</div>
-                <div class="kpi-value text-info" id="kpiProgressPayment">0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card mb-3">
-            <div class="filter-bar mb-3 d-flex flex-wrap gap-2">
-              <select class="form-select form-select-sm w-auto" id="filterProgressStatus" aria-label="Filter Status Progress">
-                <option value="">Semua Status</option>
-              </select>
-              <select class="form-select form-select-sm w-auto" id="filterProgressSales" aria-label="Filter Sales Progress">
-                <option value="">Semua Sales</option>
-              </select>
-            </div>
-            <div id="progressTable"></div>
+        <div class="col">
+          <div class="kpi-card mono h-100">
+            <div class="kpi-label">Proggres (Pra_Wo)</div>
+            <div class="kpi-value text-warning" id="kpiPraWo">0</div>
           </div>
         </div>
+        <div class="col">
+          <div class="kpi-card mono h-100">
+            <div class="kpi-label">Total Closing</div>
+            <div class="kpi-value text-primary" id="kpiClosing">0</div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="kpi-card mono h-100">
+            <div class="kpi-label">Threshold Cabang</div>
+            <div class="d-flex align-items-baseline justify-content-between gap-2">
+              <div class="kpi-value" id="kpiThreshold">0</div>
+              <div id="kpiAchBadge"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <!-- Tabel 1 — Pencapaian Progres per Cabang -->
+      <div class="moba-card">
+        <div class="moba-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h3 class="h6 fw-bold mb-0">Tabel 1 — Pencapaian Progres per Cabang</h3>
+            <p class="text-muted mb-0 mt-1" style="font-size:12px;" id="branchTableSub">
+              Rekap pipeline realtime berjalan per cabang. Klik baris cabang untuk memfilter rincian AE pada Tabel 2.
+            </p>
+          </div>
+          <button type="button" id="clearRowBranchBtn" class="btn btn-link btn-sm text-decoration-none fw-semibold d-none" onclick="clearClickedBranch()">
+            Tampilkan Semua Cabang
+          </button>
+        </div>
+        <div class="moba-card-body">
+          <div class="table-responsive border rounded">
+            <table class="erp-table" style="min-width:780px;">
+              <thead>
+                <tr>
+                  <th class="text-center" style="width:50px;">No</th>
+                  <th>Cabang</th>
+                  <th class="text-end">AE Aktif</th>
+                  <th class="text-end">CP</th>
+                  <th class="text-end col-hp-head">Proggres HP (Input)</th>
+                  <th class="text-end col-pra-head">Proggres (Pra_Wo)</th>
+                  <th class="text-end fw-bold">Total Closing</th>
+                  <th class="text-end">Threshold</th>
+                  <th class="text-center">Pencapaian</th>
+                </tr>
+              </thead>
+              <tbody id="branchPipelineBody"></tbody>
+              <tfoot id="branchPipelineFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel 2 — Pencapaian Progres per Sales / Account Executive -->
+      <div class="moba-card">
+        <div class="moba-card-header">
+          <h3 class="h6 fw-bold mb-0">Tabel 2 — Pencapaian Progres per Sales / Account Executive</h3>
+          <p class="text-muted mb-0 mt-1" style="font-size:12px;" id="aeTableSub">
+            Rincian CP, Proggres HP (Input), Proggres (Pra_Wo), Total Closing, dan Threshold sesuai skema aktif masing-masing AE.
+          </p>
+        </div>
+        <div class="moba-card-body">
+          <div class="table-responsive border rounded">
+            <table class="erp-table" style="min-width:920px;">
+              <thead>
+                <tr>
+                  <th class="text-center" style="width:50px;">No</th>
+                  <th>Nama Sales / AE</th>
+                  <th>NIP</th>
+                  <th>Cabang</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-end">CP</th>
+                  <th class="text-end col-hp-head">Proggres HP (Input)</th>
+                  <th class="text-end col-pra-head">Proggres (Pra_Wo)</th>
+                  <th class="text-end fw-bold">Total Closing</th>
+                  <th class="text-end">Threshold</th>
+                  <th class="text-center">Pencapaian</th>
+                </tr>
+              </thead>
+              <tbody id="aePipelineBody"></tbody>
+              <tfoot id="aePipelineFoot"></tfoot>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-muted" style="font-size:12px;" id="aePaginationBar"></div>
+        </div>
       </div>
 
     </main>
@@ -166,307 +187,257 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="../../assets/js/data.js"></script>
 <script src="../../assets/js/common.js"></script>
-<script>
-  window.BASE = "../../";
-  window.ACTIVE_MENU = "sales-pipeline";
-</script>
+<script src="../../assets/js/moba-sales-data.js"></script>
 <script src="../../assets/js/layout.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const fillSelect = function(id, values){
-    const s = document.getElementById(id);
-    if (!s) return;
-    for (let i = s.options.length - 1; i >= 0; i--){
-      if (s.options[i].value !== "") s.remove(i);
+window.BASE = "../../";
+window.ACTIVE_MENU = "sales-pipeline";
+
+let selectedStatus = "ALL";
+let searchQuery = "";
+let clickedBranch = "";
+let aePage = 1;
+let aePageSize = 50;
+
+function resolvePipelineMonth() {
+  const rows = window.MOBA_SALES_DATA.salesPipelineAe;
+  const available = [...new Set(rows.map(r => r.month))].sort();
+  const m = getGlobalMonth();
+  const y = getGlobalYear();
+  if (m && y) {
+    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    if (available.includes(ym)) return ym;
+  }
+  return available[available.length - 1];
+}
+
+function formatNumber(n) {
+  return (Number(n) || 0).toLocaleString("id-ID");
+}
+
+function formatAchievementBadge(closing, threshold) {
+  if (!threshold || threshold <= 0) {
+    return `<span class="badge rounded-pill" style="background:#e9ecef;color:#495057;font-size:11px;">—</span>`;
+  }
+  const pct = (closing / threshold) * 100;
+  const style = pct >= 100
+    ? "background:#d1fae5;color:#065f46;"
+    : pct >= 50
+      ? "background:#fef3c7;color:#92400e;"
+      : "background:#fee2e2;color:#991b1b;";
+  return `<span title="${formatNumber(closing)} / ${formatNumber(threshold)} closing" class="badge rounded-pill mono" style="${style}font-size:11px;">${pct.toFixed(1).replace(".", ",")}%</span>`;
+}
+
+function initials(name) {
+  return (name || "AE").split(" ").filter(Boolean).slice(0, 2).map(p => (p[0] || "").toUpperCase()).join("");
+}
+
+function calcPacingTargets(threshold, ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate() || 30;
+  const elapsedDays = Math.min(daysInMonth, new Date().getDate() || 9);
+  return {
+    daysInMonth,
+    elapsedDays,
+    cpTarget: Math.round(((threshold * 2) / daysInMonth) * elapsedDays),
+    closingTarget: Math.round((threshold / daysInMonth) * elapsedDays)
+  };
+}
+
+function getScopedData() {
+  const data = window.MOBA_SALES_DATA;
+  const globalBranch = getGlobalBranch();
+  const month = resolvePipelineMonth();
+  const monthRows = data.salesPipelineAe.filter(r => r.month === month);
+
+  const branchScope = globalBranch ? [globalBranch] : data.branches.map(b => b.name);
+  const branchRows = branchScope.map(bName => {
+    const sub = monthRows.filter(r => r.branch === bName);
+    return sub.reduce((acc, r) => {
+      acc.aeCount += 1;
+      acc.cp += r.cp; acc.hp += r.hp; acc.praWo += r.praWo;
+      acc.closing += r.closing; acc.threshold += r.threshold;
+      return acc;
+    }, { branch: bName, aeCount: 0, cp: 0, hp: 0, praWo: 0, closing: 0, threshold: 0 });
+  });
+
+  const activeBranchFilter = globalBranch || clickedBranch;
+  const aeRows = monthRows.filter(r => {
+    if (activeBranchFilter && r.branch !== activeBranchFilter) return false;
+    if (selectedStatus !== "ALL" && r.status !== selectedStatus) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      return r.name.toLowerCase().includes(q) || r.nip.toLowerCase().includes(q) || r.branch.toLowerCase().includes(q);
     }
-    values.forEach(function(v){
-      s.appendChild(new Option(v, v));
-    });
-  };
-
-  const BRANCH_LIST = typeof window.BRANCHES !== "undefined" ? window.BRANCHES : ["Temas","Bumiaji","Dau"];
-  const SALES = typeof window.TEAMS !== "undefined" ? window.TEAMS : ["Agus","Budi","Citra","Dewi"];
-  const PACKAGES = typeof window.PACKAGES !== "undefined" ? window.PACKAGES : ["Home 10 Mbps","Home 20 Mbps","Home 30 Mbps"];
-
-  let source = (window.CUSTOMER_DATA || []);
-  if (!source.length) {
-    source = Array.from({length: 30}, function(_, i){
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      return {
-        id: i + 1,
-        branch: BRANCH_LIST[i % BRANCH_LIST.length],
-        customer_name: "Prospect " + (i + 1),
-        phone: "0812" + String(1000000 + i * 7919).slice(-7),
-        sales: SALES[i % SALES.length],
-        address: "Jl. Utama No. " + (i + 1),
-        package: PACKAGES[i % PACKAGES.length],
-        input_by: "Admin " + ((i % 3) + 1),
-        updated_at: d.toISOString().split("T")[0],
-        created_at: d.toISOString().split("T")[0]
-      };
-    });
-  }
-
-  const unified = [];
-  source.forEach(function(c, idx){
-    const branch = c.branch || BRANCH_LIST[idx % BRANCH_LIST.length];
-    const detPhone = c.phone || ("0812" + String(1000000 + (idx + 1) * 3571).slice(-7));
-    const createdStr = c.created_at || "2026-06-01";
-    const updatedStr = c.updated_at || createdStr;
-    const createdDate = new Date(createdStr);
-    const updatedDate = new Date(updatedStr);
-
-    unified.push({
-      id: `cp-${c.id || idx+1}`,
-      branch,
-      customer_name: c.customer_name || ("Prospect " + (idx+1)),
-      phone: detPhone,
-      sales: c.sales || SALES[idx % SALES.length],
-      input_by: c.input_by || ("Admin " + ((idx % 3) + 1)),
-      last_update: updatedStr,
-      updated_at: updatedStr,
-      created_at: createdStr,
-      month: createdDate.getMonth() + 1,
-      year: createdDate.getFullYear(),
-      week: Math.ceil(createdDate.getDate() / 7)
-    });
-    unified.push({
-      id: `hp-${c.id || idx+1}`,
-      branch,
-      customer_name: c.customer_name || ("Prospect " + (idx+1)),
-      phone: detPhone,
-      address: c.address || ("Jl. Utama No. " + (idx+1)),
-      access: idx % 2 === 0 ? "Mudah" : "Sulit",
-      sales: c.sales || SALES[idx % SALES.length],
-      surveyor: "Teknisi " + ((idx % 3) + 1),
-      status: ["Menunggu Survey","Survey Selesai","Penawaran Diberikan"][idx % 3],
-      age_days: ((idx * 5) % 16) + 2,
-      updated_at: updatedStr,
-      month: updatedDate.getMonth() + 1,
-      year: updatedDate.getFullYear(),
-      week: Math.ceil(updatedDate.getDate() / 7)
-    });
-    unified.push({
-      id: `prog-${c.id || idx+1}`,
-      branch,
-      customer_name: c.customer_name || ("Prospect " + (idx+1)),
-      phone: detPhone,
-      address: c.address || ("Jl. Utama No. " + (idx+1)),
-      package: c.package || PACKAGES[idx % PACKAGES.length],
-      sales: c.sales || SALES[idx % SALES.length],
-      surveyor: "Teknisi " + ((idx % 3) + 1),
-      schedule: new Date(Date.UTC(2026, 5, (idx % 20) + 1)).toISOString().split("T")[0],
-      phase: ["Penawaran","Instalasi","Aktivasi"][idx % 3],
-      status: ["Menunggu Penjadwalan","Sedang Proses","Menunggu Payment","Selesai"][idx % 4],
-      age_days: ((idx * 7) % 18) + 3,
-      month: updatedDate.getMonth() + 1,
-      year: updatedDate.getFullYear()
-    });
+    return true;
   });
 
-  const MOCK_CP = unified.filter(d => d.id.startsWith("cp"));
-  const MOCK_HP = unified.filter(d => d.id.startsWith("hp"));
-  const MOCK_PROG = unified.filter(d => d.id.startsWith("prog"));
+  return { month, globalBranch, branchRows, aeRows };
+}
 
-  fillSelect("filterCpSales", SALES);
-  fillSelect("filterHpStatus", ["Menunggu Survey","Survey Selesai","Penawaran Diberikan"]);
-  fillSelect("filterProgressStatus", ["Menunggu Penjadwalan","Sedang Proses","Menunggu Payment","Selesai"]);
-  fillSelect("filterProgressSales", SALES);
+function renderPipeline() {
+  const { month, globalBranch, branchRows, aeRows } = getScopedData();
+  const [yStr, mStr] = month.split("-");
+  const monthLabel = `${MONTH_NAMES_ID[Number(mStr) - 1] || mStr} ${yStr}`;
+  document.getElementById("pipelineRealtimeBadge").textContent = `Realtime • ${monthLabel}`;
 
-  let cpChartInstance = null;
+  const clearBtn = document.getElementById("clearRowBranchBtn");
+  if (!globalBranch && clickedBranch) clearBtn.classList.remove("d-none");
+  else clearBtn.classList.add("d-none");
 
-  function updateCP() {
-    const gBranch = getGlobalBranch();
-    const gMonth = getGlobalMonth();
-    const gYear = getGlobalYear();
-    const lSales = document.getElementById("filterCpSales").value;
-    const lPeriode = document.getElementById("filterCpPeriode").value;
+  const branchTotals = branchRows.reduce((acc, r) => {
+    acc.aeCount += r.aeCount; acc.cp += r.cp; acc.hp += r.hp; acc.praWo += r.praWo;
+    acc.closing += r.closing; acc.threshold += r.threshold;
+    return acc;
+  }, { aeCount: 0, cp: 0, hp: 0, praWo: 0, closing: 0, threshold: 0 });
 
-    const filteredData = MOCK_CP.filter(c => {
-      if (gBranch && c.branch !== gBranch) return false;
-      if (gMonth && c.month !== parseInt(gMonth, 10)) return false;
-      if (gYear && c.year !== parseInt(gYear, 10)) return false;
-      if (lSales && c.sales !== lSales) return false;
-      if (lPeriode) {
-        const now = new Date();
-        const itemDate = new Date(c.created_at);
-        const diffDays = Math.ceil(Math.abs(now - itemDate) / 86400000);
-        if (lPeriode === "this_week" && diffDays > 7) return false;
-        if (lPeriode === "last_week" && (diffDays <= 7 || diffDays > 14)) return false;
-        if (lPeriode === "more_than_2_weeks" && diffDays <= 14) return false;
-      }
-      return true;
-    });
+  const pacing = calcPacingTargets(branchTotals.threshold, month);
 
-    document.getElementById("kpiCpTotal").textContent = filteredData.length;
-    cpTbl.updateData(filteredData);
+  document.getElementById("kpiCp").textContent = formatNumber(branchTotals.cp);
+  document.getElementById("kpiHp").textContent = formatNumber(branchTotals.hp);
+  document.getElementById("kpiPraWo").textContent = formatNumber(branchTotals.praWo);
+  document.getElementById("kpiClosing").textContent = formatNumber(branchTotals.closing);
+  document.getElementById("kpiThreshold").textContent = formatNumber(branchTotals.threshold);
+  document.getElementById("kpiAchBadge").innerHTML = formatAchievementBadge(branchTotals.closing, branchTotals.threshold);
 
-    const branchCounts = {};
-    filteredData.forEach(d => {
-      branchCounts[d.branch] = (branchCounts[d.branch] || 0) + 1;
-    });
+  document.getElementById("branchTableSub").textContent = `Rekap pipeline realtime berjalan per cabang (${monthLabel}). Klik baris cabang untuk memfilter rincian AE pada Tabel 2.`;
+  document.getElementById("aeTableSub").textContent = `Rincian CP, Proggres HP (Input), Proggres (Pra_Wo), Total Closing, dan Threshold sesuai skema aktif masing-masing AE (${aeRows.length} AE).`;
 
-    const labels = Object.keys(branchCounts);
-    const data = Object.values(branchCounts);
+  document.getElementById("branchPipelineBody").innerHTML = branchRows.map((row, idx) => {
+    const isSel = !globalBranch && clickedBranch === row.branch;
+    return `
+      <tr style="cursor:pointer;${isSel ? "background:rgba(239,246,255,0.85);" : ""}" onclick="toggleClickedBranch('${row.branch}')">
+        <td class="text-center fw-bold text-muted">${idx + 1}</td>
+        <td class="fw-bold text-dark">
+          <span>${row.branch}</span>
+          ${isSel ? '<span class="badge bg-primary ms-1" style="font-size:10px;">Terpilih</span>' : ""}
+        </td>
+        <td class="text-end text-muted">${formatNumber(row.aeCount)}</td>
+        <td class="text-end fw-semibold">${formatNumber(row.cp)}</td>
+        <td class="text-end col-hp-cell">${formatNumber(row.hp)}</td>
+        <td class="text-end col-pra-cell">${formatNumber(row.praWo)}</td>
+        <td class="text-end fw-bold">${formatNumber(row.closing)}</td>
+        <td class="text-end fw-semibold text-muted">${formatNumber(row.threshold)}</td>
+        <td class="text-center">${formatAchievementBadge(row.closing, row.threshold)}</td>
+      </tr>`;
+  }).join("");
 
-    if (cpChartInstance) cpChartInstance.destroy();
-    cpChartInstance = new Chart(document.getElementById("cpChart"), {
-      type: "bar",
-      data: {
-        labels: labels,
-        datasets: [{
-          label: "Jumlah Cold Prospect",
-          data: data,
-          backgroundColor: "#0d6efd"
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true } }
-      }
-    });
-  }
+  document.getElementById("branchPipelineFoot").innerHTML = `
+    <tr>
+      <td class="text-center">—</td>
+      <td>TOTAL CABANG</td>
+      <td class="text-end">${formatNumber(branchTotals.aeCount)}</td>
+      <td class="text-end">${formatNumber(branchTotals.cp)} <span class="text-muted fw-semibold">/ ${formatNumber(pacing.cpTarget)}</span></td>
+      <td class="text-end text-primary">${formatNumber(branchTotals.hp)}</td>
+      <td class="text-end text-warning">${formatNumber(branchTotals.praWo)}</td>
+      <td class="text-end">${formatNumber(branchTotals.closing)} <span class="text-muted fw-semibold">/ ${formatNumber(pacing.closingTarget)}</span></td>
+      <td class="text-end">${formatNumber(branchTotals.threshold)}</td>
+      <td class="text-center">${formatAchievementBadge(branchTotals.closing, branchTotals.threshold)}</td>
+    </tr>`;
 
-  function updateHP() {
-    const gBranch = getGlobalBranch();
-    const gMonth = getGlobalMonth();
-    const gYear = getGlobalYear();
-    const lWeek = document.getElementById("filterHpMinggu").value;
-    const lStatus = document.getElementById("filterHpStatus").value;
+  // Pagination Tabel 2
+  const totalPages = Math.max(1, Math.ceil(aeRows.length / aePageSize));
+  const curPage = Math.min(aePage, totalPages);
+  const pagedAEs = aeRows.slice((curPage - 1) * aePageSize, curPage * aePageSize);
 
-    const filteredData = MOCK_HP.filter(c => {
-      if (gBranch && c.branch !== gBranch) return false;
-      if (gMonth && c.month !== parseInt(gMonth, 10)) return false;
-      if (gYear && c.year !== parseInt(gYear, 10)) return false;
-      if (lWeek && c.week !== parseInt(lWeek, 10)) return false;
-      if (lStatus && c.status !== lStatus) return false;
-      return true;
-    });
+  document.getElementById("aePipelineBody").innerHTML = pagedAEs.length === 0
+    ? '<tr><td colspan="11" class="text-center text-muted py-4">Tidak ada data Sales / AE yang memenuhi filter.</td></tr>'
+    : pagedAEs.map((ae, idx) => {
+      const rank = (curPage - 1) * aePageSize + idx + 1;
+      return `
+        <tr>
+          <td class="text-center fw-bold text-muted">${rank}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold" style="width:24px;height:24px;font-size:10px;flex-shrink:0;">${initials(ae.name)}</span>
+              <span class="fw-bold text-dark">${ae.name}</span>
+            </div>
+          </td>
+          <td class="text-muted">${ae.nip}</td>
+          <td><span class="badge bg-light text-primary border border-primary" style="font-size:10px;">${ae.branch}</span></td>
+          <td class="text-center">${badge(ae.status)}</td>
+          <td class="text-end fw-semibold">${formatNumber(ae.cp)}</td>
+          <td class="text-end col-hp-cell">${formatNumber(ae.hp)}</td>
+          <td class="text-end col-pra-cell">${formatNumber(ae.praWo)}</td>
+          <td class="text-end fw-bold">${formatNumber(ae.closing)}</td>
+          <td class="text-end fw-semibold text-muted" title="Skema aktif: ${ae.schema}">${formatNumber(ae.threshold)}</td>
+          <td class="text-center">${formatAchievementBadge(ae.closing, ae.threshold)}</td>
+        </tr>`;
+    }).join("");
 
-    document.getElementById("kpiHpTotal").textContent = filteredData.length;
-    document.getElementById("kpiHpPending").textContent = filteredData.filter(d => d.status.toLowerCase().includes("menunggu")).length;
-    hpTbl.updateData(filteredData);
-  }
+  const aeTotals = aeRows.reduce((acc, r) => {
+    acc.cp += r.cp; acc.hp += r.hp; acc.praWo += r.praWo;
+    acc.closing += r.closing; acc.threshold += r.threshold;
+    return acc;
+  }, { cp: 0, hp: 0, praWo: 0, closing: 0, threshold: 0 });
 
-  function updateProgress() {
-    const gBranch = getGlobalBranch();
-    const gMonth = getGlobalMonth();
-    const gYear = getGlobalYear();
-    const lStatus = document.getElementById("filterProgressStatus").value;
-    const lSales = document.getElementById("filterProgressSales").value;
+  document.getElementById("aePipelineFoot").innerHTML = aeRows.length === 0 ? "" : `
+    <tr>
+      <td class="text-center">—</td>
+      <td colspan="4">TOTAL SALES / AE (${aeRows.length} AE)</td>
+      <td class="text-end">${formatNumber(aeTotals.cp)}</td>
+      <td class="text-end text-primary">${formatNumber(aeTotals.hp)}</td>
+      <td class="text-end text-warning">${formatNumber(aeTotals.praWo)}</td>
+      <td class="text-end">${formatNumber(aeTotals.closing)}</td>
+      <td class="text-end">${formatNumber(aeTotals.threshold)}</td>
+      <td class="text-center">${formatAchievementBadge(aeTotals.closing, aeTotals.threshold)}</td>
+    </tr>`;
 
-    const filteredData = MOCK_PROG.filter(c => {
-      if (gBranch && c.branch !== gBranch) return false;
-      if (gMonth && c.month !== parseInt(gMonth, 10)) return false;
-      if (gYear && c.year !== parseInt(gYear, 10)) return false;
-      if (lStatus && c.status !== lStatus) return false;
-      if (lSales && c.sales !== lSales) return false;
-      return true;
-    });
+  const startRow = aeRows.length === 0 ? 0 : (curPage - 1) * aePageSize + 1;
+  const endRow = Math.min(curPage * aePageSize, aeRows.length);
+  document.getElementById("aePaginationBar").innerHTML = aeRows.length === 0 ? "" : `
+    <div class="d-flex align-items-center gap-2">
+      <span>Baris per halaman:</span>
+      <select class="form-select form-select-sm" style="width:auto;" onchange="changeAePageSize(this.value)">
+        ${[10, 25, 50, 100].map(sz => `<option value="${sz}" ${aePageSize === sz ? "selected" : ""}>${sz}</option>`).join("")}
+      </select>
+      <span>Menampilkan ${startRow} - ${endRow} dari ${aeRows.length} baris</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm" ${curPage <= 1 ? "disabled" : ""} onclick="changeAePage(${curPage - 1})">Sebelumnya</button>
+      <span class="fw-semibold text-dark">Halaman ${curPage} dari ${totalPages}</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm" ${curPage >= totalPages ? "disabled" : ""} onclick="changeAePage(${curPage + 1})">Selanjutnya</button>
+    </div>`;
+}
 
-    document.getElementById("kpiProgressTotal").textContent = filteredData.length;
-    document.getElementById("kpiProgressSchedule").textContent = filteredData.filter(d => d.status === "Menunggu Penjadwalan").length;
-    document.getElementById("kpiProgressPayment").textContent = filteredData.filter(d => d.status === "Menunggu Payment").length;
-    progTbl.updateData(filteredData);
-  }
+window.onStatusFilterChange = (v) => { selectedStatus = v; aePage = 1; renderPipeline(); };
+window.onSearchChange = (v) => { searchQuery = v; aePage = 1; renderPipeline(); };
+window.toggleClickedBranch = (b) => { if (getGlobalBranch()) return; clickedBranch = clickedBranch === b ? "" : b; aePage = 1; renderPipeline(); };
+window.clearClickedBranch = () => { clickedBranch = ""; aePage = 1; renderPipeline(); };
+window.changeAePage = (p) => { aePage = p; renderPipeline(); };
+window.changeAePageSize = (sz) => { aePageSize = Number(sz); aePage = 1; renderPipeline(); };
 
-  function updateAll() {
-    updateCP();
-    updateHP();
-    updateProgress();
-  }
+window.exportBranchCSV = () => {
+  const { month, branchRows } = getScopedData();
+  const headers = ["No", "Cabang", "AE Aktif", "CP", "Proggres HP (Input)", "Proggres (Pra_Wo)", "Total Closing", "Threshold", "Pencapaian (%)"];
+  const lines = [headers.join(",")].concat(branchRows.map((r, i) => [
+    i + 1, r.branch, r.aeCount, r.cp, r.hp, r.praWo, r.closing, r.threshold,
+    r.threshold > 0 ? ((r.closing / r.threshold) * 100).toFixed(1) + "%" : "-"
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `sales_pipeline_cabang_${month}.csv`;
+  a.click();
+};
 
-  const cpCols = [
-    {label: "Nama", key: "customer_name"},
-    {label: "No. Telepon", key: "phone"},
-    {label: "Input By", key: "input_by"},
-    {label: "Last Update", key: "last_update"},
-    {label: "Updated At", key: "updated_at"},
-    {label: "Created At", key: "created_at"}
-  ];
+window.exportAeCSV = () => {
+  const { month, aeRows } = getScopedData();
+  const headers = ["No", "Nama Sales / AE", "NIP", "Cabang", "Status", "CP", "Proggres HP (Input)", "Proggres (Pra_Wo)", "Total Closing", "Threshold", "Pencapaian (%)", "Skema Aktif"];
+  const lines = [headers.join(",")].concat(aeRows.map((r, i) => [
+    i + 1, r.name, r.nip, r.branch, r.status, r.cp, r.hp, r.praWo, r.closing, r.threshold,
+    r.threshold > 0 ? ((r.closing / r.threshold) * 100).toFixed(1) + "%" : "-", r.schema
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `sales_pipeline_ae_${month}.csv`;
+  a.click();
+};
 
-  const hpCols = [
-    {label: "Nama", key: "customer_name"},
-    {label: "Alamat", key: "address"},
-    {label: "No. Telepon", key: "phone"},
-    {label: "Access", key: "access"},
-    {label: "Sales", key: "sales"},
-    {label: "Surveyor", key: "surveyor"},
-    {label: "Status", key: "status"},
-    {label: "Aging / SLA", render: r => {
-      const days = r.age_days;
-      const isOverdue = days > 7;
-      return `<span>${days} hr</span> ${isOverdue ? '<span class="badge bg-danger ms-1">Overdue</span>' : '<span class="badge bg-success ms-1">Normal</span>'}`;
-    }},
-    {label: "Updated At", key: "updated_at"}
-  ];
-
-  const progCols = [
-    {label: "Nama", key: "customer_name"},
-    {label: "Alamat", key: "address"},
-    {label: "No. Telepon", key: "phone"},
-    {label: "Paket Layanan", key: "package"},
-    {label: "Sales", key: "sales"},
-    {label: "Surveyor", key: "surveyor"},
-    {label: "Jadwal", key: "schedule"},
-    {label: "Phase", key: "phase"},
-    {label: "Status", key: "status"},
-    {label: "Aging / SLA", render: r => {
-      const days = r.age_days;
-      const isOverdue = days > 10;
-      return `<span>${days} hr</span> ${isOverdue ? '<span class="badge bg-danger ms-1">Overdue</span>' : '<span class="badge bg-success ms-1">Normal</span>'}`;
-    }}
-  ];
-
-  const renderTableWithUpdate = (opts) => {
-    const wrapper = document.getElementById(opts.mountId);
-    let currentData = opts.data;
-
-    const render = () => {
-      wrapper.innerHTML = "";
-      const tmpNode = document.createElement("div");
-      tmpNode.id = opts.mountId + "_inner";
-      wrapper.appendChild(tmpNode);
-      window.renderSimpleTable({...opts, mountId: tmpNode.id, data: currentData});
-    };
-
-    render();
-
-    return {
-      updateData: (newData) => {
-        currentData = newData;
-        render();
-      },
-      setFilter: () => {}
-    };
-  };
-
-  const cpTbl = renderTableWithUpdate({mountId: "cpTable", data: MOCK_CP, columns: cpCols});
-  const hpTbl = renderTableWithUpdate({mountId: "hpTable", data: MOCK_HP, columns: hpCols});
-  const progTbl = renderTableWithUpdate({mountId: "progressTable", data: MOCK_PROG, columns: progCols});
-
-  window.addEventListener("globalBranchChange", updateAll);
-  window.addEventListener("globalPeriodChange", updateAll);
-  document.getElementById("filterCpSales").addEventListener("change", updateCP);
-  document.getElementById("filterCpPeriode").addEventListener("change", updateCP);
-  document.getElementById("filterHpMinggu").addEventListener("change", updateHP);
-  document.getElementById("filterHpStatus").addEventListener("change", updateHP);
-  document.getElementById("filterProgressStatus").addEventListener("change", updateProgress);
-  document.getElementById("filterProgressSales").addEventListener("change", updateProgress);
-
-  updateAll();
-
-  document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(tab => {
-    tab.addEventListener("shown.bs.tab", event => {
-      if (event.target.id === "cp-tab") updateCP();
-    });
-  });
-});
+renderLayout();
+renderPipeline();
+window.addEventListener("globalBranchChange", () => { clickedBranch = ""; aePage = 1; renderPipeline(); });
+window.addEventListener("globalPeriodChange", () => { aePage = 1; renderPipeline(); });
 </script>
 </body>
 </html>

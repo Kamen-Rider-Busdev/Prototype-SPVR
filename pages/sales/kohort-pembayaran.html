@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kohort &amp; Pembayaran | Monitoring Sales</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+  .moba-closing-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid #dee2e6; margin-bottom: 1rem; gap: 4px; }
+  .moba-closing-tab {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+    font-size: 0.875rem; white-space: nowrap; border-radius: 0.375rem 0.375rem 0 0;
+    border: 1px solid transparent; background: transparent; color: #6c757d; font-weight: 500; cursor: pointer;
+  }
+  .moba-closing-tab:hover { color: #212529; border-color: #e9ecef; }
+  .moba-closing-tab.active {
+    background: #ffffff; color: #0d6efd; border-color: #dee2e6; border-bottom-color: #ffffff;
+    margin-bottom: -1px; font-weight: 600;
+  }
+  .moba-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 0.375rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); margin-bottom: 1.25rem; }
+  .moba-card-header { padding: 1rem; border-bottom: 1px solid #dee2e6; }
+  .moba-card-body { padding: 1rem; }
+  .moba-seg { display: inline-flex; border: 1px solid #ced4da; border-radius: 0.375rem; overflow: hidden; }
+  .moba-seg button { border: 0; padding: 6px 12px; font-size: 12px; font-weight: 600; background: #fff; color: #495057; cursor: pointer; }
+  .moba-seg button + button { border-left: 1px solid #ced4da; }
+  .moba-seg button.active { background: #0d6efd; color: #fff; }
+  .moba-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    border-radius: 0.375rem; border: 1px solid #ced4da; background: #fff; color: #495057; cursor: pointer;
+  }
+  .moba-btn:hover { background: #f8f9fa; }
+  .moba-btn-outline-primary { border-color: #0d6efd; color: #0d6efd; }
+  .moba-btn-outline-primary:hover { background: #0d6efd; color: #fff; }
+  .erp-table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 1250px; }
+  .erp-table th, .erp-table td { border: 1px solid #dee2e6; padding: 6px 5px; font-variant-numeric: tabular-nums; }
+  .erp-table thead th { font-weight: 600; color: #212529; }
+  .erp-table tbody tr { cursor: pointer; }
+  .erp-table tbody tr:hover td { filter: brightness(0.97); }
+  .bg-teal-head { background-color: #f0fdfa !important; }
+  .bg-blue-head { background-color: #eff6ff !important; }
+  .bg-purple-head { background-color: #faf5ff !important; }
+  .text-teal-patokan { color: #115e59 !important; font-weight: 700 !important; }
+  .text-blue-patokan { color: #1e40af !important; font-weight: 700 !important; }
+  .text-purple-patokan { color: #6b21a8 !important; font-weight: 700 !important; }
+  .br-strong { border-right: 2px solid #adb5bd !important; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container-fluid">
+  <div class="row">
+    <div id="app-sidebar"></div>
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <a href="../../index.html">Dashboard</a><span class="sep">/</span>
+          <a href="./ringkasan-customer.html">Monitoring Sales</a><span class="sep">/</span>
+          <span class="text-dark">Kohort &amp; Pembayaran</span>
+        </div>
+        <h1 class="page-title">Pengawasan Closing</h1>
+        <p class="page-description">Mekanisme Kohort × Urutan Pembayaran, Monitoring Branch (Temas, Bumiaji, Dau), Monitoring AE, dan Tren Retensi mengikuti standar MOBA.</p>
+      </div>
+
+      <div id="tabContent"></div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/moba-sales-data.js"></script>
+<script src="../../assets/js/layout.js"></script>
+<script>
+window.BASE = "../../";
+window.ACTIVE_MENU = "sales-kohort";
+
+let formatMode = "persen"; // 'persen' | 'indeks'
+let sortOrder = "asc";     // 'asc' | 'desc'
+let selectedCohortMonth = null;
+let selectedDrillBranch = null;
+let selectedAeFilter = "ALL";
+let aeStatusFilter = "ALL";
+let aeSearchQuery = "";
+let isolirAeStatusFilter = "ALL";
+let isolirCohortFilter = "ALL";
+let isolirSearchQuery = "";
+let isolirSortField = "hari_isolir";
+let isolirSortAsc = true;
+let isolirPage = 1;
+let isolirPageSize = 15;
+
+function getCellBg(status) {
+  if (status === "menunggu") return "#fff3cd";
+  if (status === "ditagih") return "#cfe2ff";
+  if (status === "belum_waktunya") return "#ccc5ba";
+  return "#ffffff";
+}
+
+function computeSlotMetrics(slot, acq, prevTerm, prevWajar, thresholdPct) {
+  const wajar = Math.round((thresholdPct * acq) / 100);
+  const churnPct = acq > 0 ? (slot.term / acq) * 100 : 0;
+  const maxChurnPct = acq > 0 ? ((slot.term + slot.isol) / acq) * 100 : 0;
+  const stepTerm = slot.term - prevTerm;
+  const stepWajar = wajar - prevWajar;
+  const stepPp = acq > 0 ? (stepTerm * 100) / acq : null;
+  const rawIdx = wajar === 0 ? null : slot.term / wajar;
+  const rawIdxPotensi = wajar === 0 ? null : (slot.term + slot.isol) / wajar;
+  const stepIdx = stepWajar === 0 ? null : stepTerm / stepWajar;
+  const fmtIdx = (v) => (v === null ? "—" : v.toFixed(2).replace(".", ","));
+  const tone = slot.term > wajar ? "negative" : slot.term + slot.isol > wajar ? "warning" : "positive";
+  return {
+    status: slot.status,
+    aktif: slot.aktif,
+    belum: slot.belum,
+    isol: slot.isol,
+    term: slot.term,
+    wajar,
+    thresholdPct,
+    churnPct,
+    maxChurnPct,
+    stepPp,
+    rawIdx,
+    tone,
+    indeksStr:
+      slot.status === "belum_waktunya"
+        ? "—"
+        : slot.isol > 0 && rawIdx !== null && slot.status !== "final"
+        ? `${fmtIdx(rawIdx)}–${fmtIdx(rawIdxPotensi)}`
+        : fmtIdx(rawIdx),
+    idxLangkahStr: slot.status === "belum_waktunya" ? "—" : fmtIdx(stepIdx)
+  };
+}
+
+function sumSlots(slots) {
+  const priority = { ditagih: 1, menunggu: 2, final: 3, belum_waktunya: 4 };
+  let worstStatus = null;
+  const out = { status: "final", aktif: 0, belum: 0, isol: 0, term: 0 };
+  slots.forEach(s => {
+    if (!s) return;
+    out.aktif += s.aktif;
+    out.belum += s.belum;
+    out.isol += s.isol;
+    out.term += s.term;
+    if (!worstStatus || (priority[s.status] || 9) < (priority[worstStatus] || 9)) {
+      worstStatus = s.status;
+    }
+  });
+  out.status = worstStatus || "final";
+  return out;
+}
+
+function buildCohortDisplayRows(rawRows, thresholds) {
+  const byMonth = {};
+  rawRows.forEach(r => {
+    if (!byMonth[r.cohort]) {
+      byMonth[r.cohort] = { cohort: r.cohort, label: r.label, acq: 0, aktif: 0, term: 0, p2s: [], p3s: [], p4s: [] };
+    }
+    byMonth[r.cohort].acq += r.acq;
+    byMonth[r.cohort].aktif += r.aktif;
+    byMonth[r.cohort].term += r.term;
+    byMonth[r.cohort].p2s.push(r.p2);
+    byMonth[r.cohort].p3s.push(r.p3);
+    byMonth[r.cohort].p4s.push(r.p4);
+  });
+
+  return Object.values(byMonth)
+    .sort((a, b) => sortOrder === "desc" ? b.cohort.localeCompare(a.cohort) : a.cohort.localeCompare(b.cohort))
+    .map(c => {
+      const p2Raw = sumSlots(c.p2s);
+      const p3Raw = sumSlots(c.p3s);
+      const p4Raw = sumSlots(c.p4s);
+      const p2m = computeSlotMetrics(p2Raw, c.acq, 0, 0, thresholds.p2);
+      const p3m = computeSlotMetrics(p3Raw, c.acq, p2Raw.term, p2m.wajar, thresholds.p3);
+      const p4m = computeSlotMetrics(p4Raw, c.acq, p3Raw.term, p3m.wajar, thresholds.p4);
+      return {
+        cohort: c.cohort,
+        label: c.label,
+        acq: c.acq,
+        p2: p2m,
+        p3: p3m,
+        p4: p4m
+      };
+    });
+}
+
+function renderMetricCell(m, bg) {
+  if (m.status === "belum_waktunya") {
+    return `<td style="background:${bg};text-align:center;color:#6c757d;">—</td>`;
+  }
+  if (formatMode === "indeks") {
+    const isRed = m.tone === "negative" || (m.rawIdx !== null && m.rawIdx > 1.0);
+    const color = m.tone === "warning" ? "#d97706" : isRed ? "#dc3545" : "#198754";
+    return `<td style="background:${bg};text-align:center;font-weight:${isRed ? 700 : 600};color:${color};">${m.indeksStr}</td>`;
+  }
+  const isRed = m.tone ? m.tone === "negative" : m.churnPct > m.thresholdPct;
+  const isWarn = m.tone ? m.tone === "warning" : !isRed && m.maxChurnPct > m.thresholdPct && m.status !== "final";
+  const color = isWarn ? "#d97706" : isRed ? "#dc3545" : "#198754";
+  const text = (m.status !== "final" && m.maxChurnPct > m.churnPct)
+    ? `${m.churnPct.toFixed(1).replace(".", ",")}-${m.maxChurnPct.toFixed(1).replace(".", ",")}%`
+    : `${m.churnPct.toFixed(1).replace(".", ",")}%`;
+  return `<td style="background:${bg};text-align:center;font-weight:${isRed ? 700 : 600};color:${color};">${text}</td>`;
+}
+
+function renderStepCell(m, bg, borderRight) {
+  const cls = borderRight ? "br-strong" : "";
+  if (m.status === "belum_waktunya") {
+    return `<td class="${cls}" style="background:${bg};text-align:center;color:#6c757d;">—</td>`;
+  }
+  if (formatMode === "indeks") {
+    return `<td class="${cls}" style="background:${bg};text-align:center;color:#6c757d;">${m.idxLangkahStr}</td>`;
+  }
+  const val = m.stepPp === null ? "—" : `${m.stepPp.toFixed(1).replace(".", ",")}%`;
+  return `<td class="${cls}" style="background:${bg};text-align:center;font-weight:600;color:#198754;">${val}</td>`;
+}
+
+function renderCohortMatrixCard(displayRows, titleText) {
+  const isIndeks = formatMode === "indeks";
+  const subHeaders = (bgCls, patokanCls, lastBr) => `
+    <th class="text-end ${bgCls}">AKTIF</th>
+    <th class="text-end ${bgCls}">BELUM</th>
+    <th class="text-end ${bgCls}">ISOL</th>
+    <th class="text-end ${bgCls}">TERM</th>
+    <th class="text-end ${bgCls} ${patokanCls}">PATOKAN (CST)</th>
+    <th class="text-center ${bgCls} ${patokanCls}">PATOKAN (%)</th>
+    <th class="text-center ${bgCls}">${isIndeks ? "INDEKS" : "% CHURN"}</th>
+    <th class="text-center ${bgCls} ${lastBr ? "br-strong" : ""}">${isIndeks ? "IDX LANGKAH" : "+ LANGKAH (pp)"}</th>
+  `;
+
+  return `
+    <div class="moba-card">
+      <div class="moba-card-header">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h2 class="h6 fw-bold mb-0">${titleText}</h2>
+              <span class="badge ${isIndeks ? "bg-primary" : ""}" style="${isIndeks ? "" : "background:#7c3aed;"}">
+                ${isIndeks ? "Format Indeks" : "Format Persen (%)"}
+              </span>
+            </div>
+            <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+              Mencakup <b>2 Patokan</b>: <b>Patokan (Customer)</b> kuota toleransi terminate, dan <b>Patokan (%)</b> ambang batas churn. Klik baris kohort untuk melihat rincian per cabang.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="moba-seg">
+              <button type="button" class="${!isIndeks ? "active" : ""}" onclick="setFormatMode('persen')">% Tampilan Persen (%)</button>
+              <button type="button" class="${isIndeks ? "active" : ""}" onclick="setFormatMode('indeks')"># Tampilan Indeks</button>
+            </div>
+            <button type="button" class="moba-btn" onclick="toggleSortOrder()">
+              ${sortOrder === "desc" ? "Urut: Terbaru" : "Urut: Terlama"}
+            </button>
+            <button type="button" class="moba-btn moba-btn-outline-primary" onclick="exportCohortCSV()">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-3 pt-2 border-top text-muted" style="font-size:12px;">
+          <div class="d-flex align-items-center gap-1"><span class="legend-dot border" style="background:#ffffff;"></span><span><b>Final</b> — sudah selesai</span></div>
+          <div class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#fff3cd;"></span><span><b>Menunggu nasib</b> — tempo habis</span></div>
+          <div class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#cfe2ff;"></span><span><b>Ditagih bulan ini</b> — tagihan berjalan</span></div>
+          <div class="d-flex align-items-center gap-1"><span class="legend-dot" style="background:#ccc5ba;"></span><span><b>Belum waktunya</b> — belum dinilai</span></div>
+          <div class="d-flex align-items-center gap-1 ms-lg-auto fw-semibold" style="color:#dc2626;">
+            <span class="legend-dot" style="background:#dc2626;"></span>
+            <span>${isIndeks ? "Merah: Indeks > 1,00 (Terminate melebihi Patokan Customer)" : "Merah: % Churn > Patokan (%)"}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="moba-card-body">
+        <div class="table-responsive border rounded">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:90px;">KOHORT</th>
+                <th rowspan="2" class="text-end br-strong" style="width:75px;">AKUISISI</th>
+                <th colspan="8" class="text-center bg-teal-head br-strong fw-bold">Payment 2 • Bayar 1x</th>
+                <th colspan="8" class="text-center bg-blue-head br-strong fw-bold">Payment 3 • Bayar 2x</th>
+                <th colspan="8" class="text-center bg-purple-head fw-bold">Payment 4 • Bayar 3x</th>
+              </tr>
+              <tr style="font-size:10px;">
+                ${subHeaders("bg-teal-head", "text-teal-patokan", true)}
+                ${subHeaders("bg-blue-head", "text-blue-patokan", true)}
+                ${subHeaders("bg-purple-head", "text-purple-patokan", false)}
+              </tr>
+            </thead>
+            <tbody>
+              ${displayRows.map(r => {
+                const isSel = selectedCohortMonth === r.cohort;
+                const bg2 = getCellBg(r.p2.status);
+                const bg3 = getCellBg(r.p3.status);
+                const bg4 = getCellBg(r.p4.status);
+                const rowLeadBg = isSel ? "#eff6ff" : "#ffffff";
+                return `
+                  <tr onclick="toggleMonthDetail('${r.cohort}')">
+                    <td class="fw-bold" title="Klik untuk lihat P2 - P4 rincian per cabang" style="background:${rowLeadBg};white-space:nowrap;">
+                      <span style="text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;color:${isSel ? "#0d6efd" : "#212529"};">
+                        ${r.label}
+                      </span>
+                    </td>
+                    <td class="text-end fw-bold br-strong" style="background:${rowLeadBg};color:#212529;">${r.acq.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg2};">${r.p2.aktif.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg2};color:#6c757d;">${r.p2.belum.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg2};color:${r.p2.isol > 0 ? "#ea580c" : "#6c757d"};">${r.p2.isol.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg2};font-weight:${r.p2.term > r.p2.wajar ? 700 : 500};color:${r.p2.term > r.p2.wajar ? "#dc3545" : "#212529"};">${r.p2.term}</td>
+                    <td class="text-end text-teal-patokan" style="background:${bg2};">${r.p2.wajar}</td>
+                    <td class="text-center text-teal-patokan" style="background:${bg2};">${r.p2.thresholdPct.toFixed(1).replace(".", ",")}%</td>
+                    ${renderMetricCell(r.p2, bg2)}
+                    ${renderStepCell(r.p2, bg2, true)}
+                    <td class="text-end" style="background:${bg3};">${r.p3.aktif.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg3};color:#6c757d;">${r.p3.belum.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg3};color:${r.p3.isol > 0 ? "#ea580c" : "#6c757d"};">${r.p3.isol.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg3};font-weight:${r.p3.term > r.p3.wajar ? 700 : 500};color:${r.p3.term > r.p3.wajar ? "#dc3545" : "#212529"};">${r.p3.term}</td>
+                    <td class="text-end text-blue-patokan" style="background:${bg3};">${r.p3.wajar}</td>
+                    <td class="text-center text-blue-patokan" style="background:${bg3};">${r.p3.thresholdPct.toFixed(1).replace(".", ",")}%</td>
+                    ${renderMetricCell(r.p3, bg3)}
+                    ${renderStepCell(r.p3, bg3, true)}
+                    <td class="text-end" style="background:${bg4};">${r.p4.aktif.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg4};color:#6c757d;">${r.p4.belum.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg4};color:${r.p4.isol > 0 ? "#ea580c" : "#6c757d"};">${r.p4.isol.toLocaleString("id-ID")}</td>
+                    <td class="text-end" style="background:${bg4};font-weight:${r.p4.term > r.p4.wajar ? 700 : 500};color:${r.p4.term > r.p4.wajar ? "#dc3545" : "#212529"};">${r.p4.term}</td>
+                    <td class="text-end text-purple-patokan" style="background:${bg4};">${r.p4.wajar}</td>
+                    <td class="text-center text-purple-patokan" style="background:${bg4};">${r.p4.thresholdPct.toFixed(1).replace(".", ",")}%</td>
+                    ${renderMetricCell(r.p4, bg4)}
+                    ${renderStepCell(r.p4, bg4, false)}
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMonthDetailCard(rawRows, thresholds, modeLabel, entityHeader, rowsSource) {
+  if (!selectedCohortMonth) return "";
+  const listSource = rowsSource || rawRows;
+  const rows = listSource.filter(r => r.cohort === selectedCohortMonth && r.acq > 0);
+  if (rows.length === 0) return "";
+
+  const isIndeks = formatMode === "indeks";
+  const subHeaders = (bgCls, patokanCls, lastBr) => `
+    <th class="text-end ${bgCls}">AKTIF</th>
+    <th class="text-end ${bgCls}">BELUM</th>
+    <th class="text-end ${bgCls}">ISOL</th>
+    <th class="text-end ${bgCls}">TERM</th>
+    <th class="text-end ${bgCls} ${patokanCls}">PATOKAN (CST)</th>
+    <th class="text-center ${bgCls} ${patokanCls}">PATOKAN (%)</th>
+    <th class="text-center ${bgCls}">${isIndeks ? "INDEKS" : "% CHURN"}</th>
+    <th class="text-center ${bgCls} ${lastBr ? "br-strong" : ""}">${isIndeks ? "IDX LANGKAH" : "+ LANGKAH (pp)"}</th>
+  `;
+
+  const computedRows = rows.map(r => {
+    const p2m = computeSlotMetrics(r.p2, r.acq, 0, 0, thresholds.p2);
+    const p3m = computeSlotMetrics(r.p3, r.acq, r.p2.term, p2m.wajar, thresholds.p3);
+    const p4m = computeSlotMetrics(r.p4, r.acq, r.p3.term, p3m.wajar, thresholds.p4);
+    return {
+      label: r.name || r.branch,
+      sub: r.name ? `${r.nip || ""} • ${r.branch}` : "",
+      acq: r.acq,
+      p2: p2m,
+      p3: p3m,
+      p4: p4m
+    };
+  });
+
+  // Baris TOTAL 100% identik dengan baris bulan terpilih pada tabel utama
+  const totAcq = rows.reduce((s, r) => s + r.acq, 0);
+  const p2Sum = sumSlots(rows.map(r => r.p2));
+  const p3Sum = sumSlots(rows.map(r => r.p3));
+  const p4Sum = sumSlots(rows.map(r => r.p4));
+  const totP2 = computeSlotMetrics(p2Sum, totAcq, 0, 0, thresholds.p2);
+  const totP3 = computeSlotMetrics(p3Sum, totAcq, p2Sum.term, totP2.wajar, thresholds.p3);
+  const totP4 = computeSlotMetrics(p4Sum, totAcq, p3Sum.term, totP3.wajar, thresholds.p4);
+
+  const renderDetailCells = (m, patokanCls, isLast) => {
+    const bg = getCellBg(m.status);
+    const br = isLast ? "" : "br-strong";
+    return `
+      <td class="text-end" style="background:${bg};">${m.aktif.toLocaleString("id-ID")}</td>
+      <td class="text-end" style="background:${bg};color:#6c757d;">${m.belum.toLocaleString("id-ID")}</td>
+      <td class="text-end" style="background:${bg};color:${m.isol > 0 ? "#ea580c" : "#6c757d"};">${m.isol.toLocaleString("id-ID")}</td>
+      <td class="text-end" style="background:${bg};font-weight:${m.term > m.wajar ? 700 : 500};color:${m.term > m.wajar ? "#dc3545" : "#212529"};">${m.term}</td>
+      <td class="text-end ${patokanCls}" style="background:${bg};">${m.wajar}</td>
+      <td class="text-center ${patokanCls}" style="background:${bg};">${m.thresholdPct.toFixed(1).replace(".", ",")}%</td>
+      ${renderMetricCell(m, bg)}
+      ${renderStepCell(m, bg, !isLast)}
+    `;
+  };
+
+  return `
+    <div class="moba-card">
+      <div class="moba-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h3 class="h6 fw-bold mb-0">Detail Kohort ${rows[0].label} × ${modeLabel}</h3>
+            <span class="badge bg-primary" style="font-size:11px;">P2 – P4</span>
+          </div>
+          <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+            Rincian Payment 2 sampai Payment 4 untuk kohort <b>${rows[0].label}</b>. Klik baris cabang di bawah untuk melihat Monitoring AE cabang tersebut.
+          </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="moba-btn moba-btn-outline-primary" onclick="exportMonthDetailCSV('${entityHeader || "CABANG"}')">Export CSV</button>
+          <button type="button" class="moba-btn" onclick="backToCohortMatrix()">&#8592; Kembali ke Matriks Kohort</button>
+        </div>
+      </div>
+      <div class="moba-card-body">
+        <div class="table-responsive border rounded">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:140px;">${entityHeader || "CABANG"}</th>
+                <th rowspan="2" class="text-end br-strong" style="width:75px;">AKUISISI</th>
+                <th colspan="8" class="text-center bg-teal-head br-strong fw-bold">Payment 2 • Bayar 1x</th>
+                <th colspan="8" class="text-center bg-blue-head br-strong fw-bold">Payment 3 • Bayar 2x</th>
+                <th colspan="8" class="text-center bg-purple-head fw-bold">Payment 4 • Bayar 3x</th>
+              </tr>
+              <tr style="font-size:10px;">
+                ${subHeaders("bg-teal-head", "text-teal-patokan", true)}
+                ${subHeaders("bg-blue-head", "text-blue-patokan", true)}
+                ${subHeaders("bg-purple-head", "text-purple-patokan", false)}
+              </tr>
+            </thead>
+            <tbody>
+              ${computedRows.map(r => {
+                const isSelected = selectedDrillBranch === r.label;
+                return `
+                <tr style="cursor:pointer;${isSelected ? "background:#eff6ff;" : ""}" onclick="selectDrillBranch('${r.label}')">
+                  <td>
+                    <div class="fw-bold ${isSelected ? "text-primary" : "text-dark"}">${r.label} ${isSelected ? '<span class="badge bg-primary ms-1" style="font-size:9px;">Dipilih</span>' : '<span class="text-muted fw-normal" style="font-size:10px;">(Klik untuk detail AE)</span>'}</div>
+                    ${r.sub ? `<div class="text-muted" style="font-size:10px;">${r.sub}</div>` : ""}
+                  </td>
+                  <td class="text-end fw-bold text-primary br-strong">${r.acq.toLocaleString("id-ID")}</td>
+                  ${renderDetailCells(r.p2, "text-teal-patokan", false)}
+                  ${renderDetailCells(r.p3, "text-blue-patokan", false)}
+                  ${renderDetailCells(r.p4, "text-purple-patokan", true)}
+                </tr>`;
+              }).join("")}
+              <tr class="fw-bold" style="background:#f3f4f6; cursor:default;">
+                <td>TOTAL</td>
+                <td class="text-end text-primary br-strong">${totAcq.toLocaleString("id-ID")}</td>
+                ${renderDetailCells(totP2, "text-teal-patokan", false)}
+                ${renderDetailCells(totP3, "text-blue-patokan", false)}
+                ${renderDetailCells(totP4, "text-purple-patokan", true)}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderIsolirCustomersCard(selectedBranch) {
+  const allCustomers = (window.MOBA_SALES_DATA.isolirCustomers || []).filter(
+    c => !selectedBranch || c.branch_name === selectedBranch
+  );
+  const showBranchCol = !selectedBranch;
+
+  const cohortMap = new Map();
+  allCustomers.forEach(c => {
+    if (c.cohort_month) cohortMap.set(c.cohort_month, c.cohort_label || c.cohort_month);
+  });
+  const cohortOptions = Array.from(cohortMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+  const filtered = allCustomers.filter(c => {
+    if (isolirAeStatusFilter !== "ALL" && (c.ae_status || "").toLowerCase() !== isolirAeStatusFilter) return false;
+    if (isolirCohortFilter !== "ALL" && c.cohort_month !== isolirCohortFilter) return false;
+    if (isolirSearchQuery.trim()) {
+      const q = isolirSearchQuery.toLowerCase();
+      const hit =
+        (c.nama || "").toLowerCase().includes(q) ||
+        (c.pppoe_secret || "").toLowerCase().includes(q) ||
+        (c.no_tlp || "").toLowerCase().includes(q) ||
+        (c.ae_name || "").toLowerCase().includes(q) ||
+        (c.branch_name || "").toLowerCase().includes(q);
+      if (!hit) return false;
+    }
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    let cmp = 0;
+    if (isolirSortField === "hari_isolir") cmp = (a.hari_isolir || 0) - (b.hari_isolir || 0);
+    else if (isolirSortField === "nama") cmp = (a.nama || "").localeCompare(b.nama || "");
+    else if (isolirSortField === "jml_bayar") cmp = (a.jml_bayar || 0) - (b.jml_bayar || 0);
+    else if (isolirSortField === "cohort_month") cmp = (a.cohort_month || "").localeCompare(b.cohort_month || "");
+    return isolirSortAsc ? cmp : -cmp;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / isolirPageSize));
+  if (isolirPage > totalPages) isolirPage = totalPages;
+  const startIdx = (isolirPage - 1) * isolirPageSize;
+  const paginated = sorted.slice(startIdx, startIdx + isolirPageSize);
+
+  const renderAeStatusBadge = (st) => {
+    const s = (st || "").toLowerCase();
+    if (s === "staff") return `<span class="badge" style="background:#d1fae5;color:#065f46;font-size:10px;">Staff</span>`;
+    if (s === "off") return `<span class="badge" style="background:#fee2e2;color:#991b1b;font-size:10px;">Off</span>`;
+    return `<span class="badge bg-light text-dark" style="font-size:10px;">${st || "-"}</span>`;
+  };
+
+  const renderPayBadge = (jml) => {
+    if (jml === 0) return `<span class="badge" style="background:#6c757d;color:#fff;font-size:10px;">Belum Bayar (P1)</span>`;
+    if (jml === 1) return `<span class="badge" style="background:#fff7ed;color:#c05600;border:1px solid #fd7e14;font-size:10px;">Bayar 1x (P2)</span>`;
+    if (jml === 2) return `<span class="badge" style="background:#eff6ff;color:#0d6efd;border:1px solid #0d6efd;font-size:10px;">Bayar 2x (P3)</span>`;
+    if (jml === 3) return `<span class="badge" style="background:#faf5ff;color:#6f42c1;border:1px solid #6f42c1;font-size:10px;">Bayar 3x (P4)</span>`;
+    return `<span class="badge bg-primary" style="font-size:10px;">Bayar ${jml}x</span>`;
+  };
+
+  return `
+    <div class="moba-card">
+      <div class="moba-card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h3 class="h6 fw-bold mb-0">Daftar Pelanggan Isolir Belum P4: ${selectedBranch ? `Cabang ${selectedBranch}` : "Semua Cabang"}</h3>
+              <span class="badge bg-danger rounded-pill" style="font-size:11px;">${filtered.length} Pelanggan</span>
+            </div>
+            <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+              Daftar pelanggan berstatus isolir sebelum mencapai minimal P4, termasuk pelanggan milik AE staff maupun off. Gunakan filter status AE dan bulan kohort untuk memilih pelanggan yang akan ditindaklanjuti.
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="moba-btn moba-btn-outline-primary" onclick="exportIsolirCSV()" ${sorted.length === 0 ? "disabled" : ""}>
+              Export CSV (${sorted.length})
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
+          <select class="form-select form-select-sm fw-semibold" style="width:175px;font-size:12px;" onchange="setIsolirAeStatus(this.value)">
+            <option value="ALL" ${isolirAeStatusFilter === "ALL" ? "selected" : ""}>Semua Status AE</option>
+            <option value="staff" ${isolirAeStatusFilter === "staff" ? "selected" : ""}>Staff</option>
+            <option value="off" ${isolirAeStatusFilter === "off" ? "selected" : ""}>Off</option>
+          </select>
+          <select class="form-select form-select-sm fw-semibold" style="width:185px;font-size:12px;" onchange="setIsolirCohort(this.value)">
+            <option value="ALL" ${isolirCohortFilter === "ALL" ? "selected" : ""}>— Semua Bulan Kohort —</option>
+            ${cohortOptions.map(([val, lbl]) => `<option value="${val}" ${isolirCohortFilter === val ? "selected" : ""}>Kohort ${lbl}</option>`).join("")}
+          </select>
+          <input type="text" class="form-control form-control-sm" style="flex:1;min-width:220px;font-size:12px;" placeholder="Cari nama pelanggan, PPPoE, no HP, atau sales AE..." value="${isolirSearchQuery}" oninput="setIsolirSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="moba-card-body">
+        ${sorted.length === 0 ? `
+          <div class="py-4 text-center text-muted" style="font-size:12px;">
+            ${allCustomers.length === 0 ? "Tidak ada pelanggan isolir yang belum mencapai P4." : "Tidak ada pelanggan yang sesuai dengan filter atau kata kunci pencarian."}
+          </div>
+        ` : `
+          <div class="table-responsive border rounded">
+            <table class="table table-sm table-hover align-middle mb-0" style="font-size:12px;">
+              <thead class="table-light" style="font-size:10px;text-transform:uppercase;">
+                <tr>
+                  <th class="text-center" style="width:45px;">NO</th>
+                  <th style="cursor:pointer;" onclick="sortIsolir('nama')">NAMA PELANGGAN ↕</th>
+                  <th>PPPOE PELANGGAN</th>
+                  <th>NO. TELEPON</th>
+                  <th>SALES / AE CLOSING</th>
+                  ${showBranchCol ? `<th>CABANG</th>` : ""}
+                  <th style="cursor:pointer;" onclick="sortIsolir('cohort_month')">BULAN KOHORT ↕</th>
+                  <th class="text-center" style="cursor:pointer;" onclick="sortIsolir('hari_isolir')">LAMA ISOLIR ↕</th>
+                  <th class="text-center" style="cursor:pointer;" onclick="sortIsolir('jml_bayar')">JML BAYAR ↕</th>
+                  <th>BAYAR TERAKHIR</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${paginated.map((c, idx) => `
+                  <tr>
+                    <td class="text-center text-muted fw-bold">${startIdx + idx + 1}</td>
+                    <td>
+                      <div class="fw-bold text-dark" style="font-size:11px;">${c.nama}</div>
+                      <div class="text-muted" style="font-size:9.5px;">ID: #${c.id_pelanggan}</div>
+                    </td>
+                    <td class="mono" style="font-size:11px;">${c.pppoe_secret || "-"}</td>
+                    <td class="mono" style="font-size:11px;">${c.no_tlp || "-"}</td>
+                    <td>
+                      <div class="d-inline-flex align-items-center gap-1">
+                        <span class="fw-semibold" style="font-size:11px;">${c.ae_name || "-"}</span>
+                        ${renderAeStatusBadge(c.ae_status)}
+                      </div>
+                    </td>
+                    ${showBranchCol ? `<td class="fw-medium" style="font-size:11px;">${c.branch_name || "-"}</td>` : ""}
+                    <td class="fw-semibold" style="font-size:11px;">${c.cohort_label || c.cohort_month}</td>
+                    <td class="text-center">
+                      <span class="badge" style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;font-size:10px;">${c.hari_isolir || 0} Hari</span>
+                    </td>
+                    <td class="text-center">${renderPayBadge(c.jml_bayar)}</td>
+                    <td class="mono text-muted" style="font-size:11px;">${c.tgl_bayar_terakhir || "-"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 text-muted" style="font-size:12px;">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span>Baris per halaman:</span>
+              <select class="form-select form-select-sm" style="width:72px;font-size:12px;" onchange="setIsolirPageSize(Number(this.value))">
+                ${[10, 15, 25, 50, 100].map(n => `<option value="${n}" ${isolirPageSize === n ? "selected" : ""}>${n}</option>`).join("")}
+              </select>
+              <span>
+                Menampilkan ${startIdx + 1} - ${Math.min(startIdx + isolirPageSize, sorted.length)} dari ${sorted.length} pelanggan
+                ${sorted.length !== allCustomers.length ? ` (difilter dari ${allCustomers.length})` : ""}
+              </span>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="moba-btn" onclick="setIsolirPage(${Math.max(1, isolirPage - 1)})" ${isolirPage <= 1 ? "disabled" : ""}>‹</button>
+              <span class="px-2 fw-semibold text-dark">Halaman ${isolirPage} dari ${totalPages}</span>
+              <button type="button" class="moba-btn" onclick="setIsolirPage(${Math.min(totalPages, isolirPage + 1)})" ${isolirPage >= totalPages ? "disabled" : ""}>›</button>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>`;
+}
+
+function renderBranchComparisonTab(allRows, selectedBranch, thresholds) {
+  const aeRowsForScope = window.MOBA_SALES_DATA.cohortAeDetails.filter(
+    d => !selectedBranch || d.branch === selectedBranch
+  );
+
+  if (selectedBranch) {
+    const branchRows = allRows.filter(r => r.branch === selectedBranch);
+    const displayRows = buildCohortDisplayRows(branchRows, thresholds);
+    return `
+      <div class="alert alert-info py-2 px-3 small mb-3">
+        Filter Cabang Global aktif pada <strong>${selectedBranch}</strong> — menampilkan Kohort × Urutan Pembayaran khusus cabang ${selectedBranch}. Klik baris bulan untuk melihat detail per AE.
+      </div>
+      ${renderCohortMatrixCard(displayRows, `Kohort × Urutan Pembayaran — Cabang ${selectedBranch}`)}
+      ${renderMonthDetailCard(branchRows, thresholds, `Seluruh AE (${selectedBranch})`, "ACCOUNT EXECUTIVE", aeRowsForScope)}
+      ${renderIsolirCustomersCard(selectedBranch)}`;
+  }
+
+  const branchNames = window.MOBA_SALES_DATA.branches.map(b => b.name);
+  const compRows = branchNames.map(name => {
+    const bRows = allRows.filter(r => r.branch === name);
+    const acq = bRows.reduce((s, r) => s + r.acq, 0);
+    const aktif = bRows.reduce((s, r) => s + r.aktif, 0);
+    const term = bRows.reduce((s, r) => s + r.term, 0);
+    const p2Sum = sumSlots(bRows.map(r => r.p2));
+    const p3Sum = sumSlots(bRows.map(r => r.p3));
+    const p4Sum = sumSlots(bRows.map(r => r.p4));
+    return { name, acq, aktif, term, p2Sum, p3Sum, p4Sum };
+  });
+
+  const displayAll = buildCohortDisplayRows(allRows, thresholds);
+
+  return `
+    <div class="moba-card">
+      <div class="moba-card-header">
+        <h2 class="h6 fw-bold mb-0">Perbandingan Performa Cabang SPVR (Temas, Bumiaji, Dau)</h2>
+      </div>
+      <div class="moba-card-body">
+        <div class="table-responsive border rounded">
+          <table class="table table-sm table-hover align-middle mb-0" style="font-size:12px;">
+            <thead class="table-light">
+              <tr>
+                <th>Cabang</th>
+                <th class="text-end">Total Akuisisi (P1)</th>
+                <th class="text-end">Aktif Saat Ini</th>
+                <th class="text-end">Retensi</th>
+                <th class="text-end">P2 Aktif / Term</th>
+                <th class="text-end">P3 Aktif / Term</th>
+                <th class="text-end">P4 Aktif / Term</th>
+                <th class="text-end">Total Terminate</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${compRows.map(b => `
+                <tr>
+                  <td><strong>${b.name}</strong></td>
+                  <td class="text-end mono">${b.acq}</td>
+                  <td class="text-end mono text-success">${b.aktif}</td>
+                  <td class="text-end mono fw-bold">${((b.aktif / b.acq) * 100).toFixed(1)}%</td>
+                  <td class="text-end mono">${b.p2Sum.aktif} / ${b.p2Sum.term}</td>
+                  <td class="text-end mono">${b.p3Sum.aktif} / ${b.p3Sum.term}</td>
+                  <td class="text-end mono">${b.p4Sum.aktif} / ${b.p4Sum.term}</td>
+                  <td class="text-end mono text-danger">${b.term}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    ${renderCohortMatrixCard(displayAll, "Matriks Kohort × Urutan Pembayaran (Semua Cabang SPVR)")}
+    ${renderMonthDetailCard(allRows, thresholds, "Seluruh AE", "ACCOUNT EXECUTIVE", aeRowsForScope)}
+    ${renderIsolirCustomersCard(selectedBranch)}`;
+}
+
+function renderAeTab(selectedBranch) {
+  const data = window.MOBA_SALES_DATA;
+  const isIndeks = formatMode === "indeks";
+  const aes = data.cohortAeRows.filter(a => {
+    const matchBranch = !selectedBranch || a.branch === selectedBranch;
+    const matchStatus = aeStatusFilter === "ALL" || a.status === aeStatusFilter;
+    const matchSearch = !aeSearchQuery || a.name.toLowerCase().includes(aeSearchQuery.toLowerCase()) || a.nip.toLowerCase().includes(aeSearchQuery.toLowerCase());
+    return matchBranch && matchStatus && matchSearch;
+  });
+
+  if (selectedAeFilter !== "ALL" && !aes.some(a => a.nip === selectedAeFilter)) {
+    selectedAeFilter = "ALL";
+  }
+
+  const filterCard = `
+    <div class="moba-card">
+      <div class="moba-card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h2 class="h6 fw-bold mb-0">Kinerja Kohort Sales / AE — Cabang ${selectedBranch}</h2>
+              <span class="badge ${isIndeks ? "bg-primary" : ""}" style="${isIndeks ? "" : "background:#6f42c1;"}">
+                ${isIndeks ? "Format Indeks" : "Format Persen (%)"}
+              </span>
+            </div>
+            <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+              Seluruh riwayat bulan kohort per AE pada cabang <b>${selectedBranch}</b> dengan format <b>Kohort × Urutan Pembayaran</b> (Payment 2, 3, 4), <b>Patokan Customer &amp; Persentase</b>.
+            </p>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="moba-seg">
+              <button type="button" class="${!isIndeks ? "active" : ""}" onclick="setFormatMode('persen')">% Tampilan Persen (%)</button>
+              <button type="button" class="${isIndeks ? "active" : ""}" onclick="setFormatMode('indeks')"># Tampilan Indeks</button>
+            </div>
+            ${selectedAeFilter !== "ALL" ? `<button type="button" class="moba-btn moba-btn-outline-primary" onclick="exportAeCohortCSV()">Export CSV</button>` : ""}
+            <button type="button" class="moba-btn" onclick="backToBranchDetail()">&#8592; Kembali ke Rincian Cabang</button>
+          </div>
+        </div>
+
+        <div class="row g-2 pt-2 border-top">
+          <div class="col-12 col-md-3">
+            <label class="form-label text-muted fw-bold mb-1" style="font-size:11px;">STATUS PEGAWAI</label>
+            <select class="form-select form-select-sm" onchange="setAeStatusFilter(this.value)">
+              <option value="ALL" ${aeStatusFilter === "ALL" ? "selected" : ""}>Semua Status</option>
+              <option value="Aktif" ${aeStatusFilter === "Aktif" ? "selected" : ""}>Aktif</option>
+              <option value="Probation" ${aeStatusFilter === "Probation" ? "selected" : ""}>Probation</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-5">
+            <label class="form-label text-muted fw-bold mb-1" style="font-size:11px;">PILIH ACCOUNT EXECUTIVE (AE)</label>
+            <select class="form-select form-select-sm" onchange="selectAe(this.value)">
+              <option value="ALL" ${selectedAeFilter === "ALL" ? "selected" : ""}>— Daftar Semua AE (Ringkasan Performa) —</option>
+              ${aes.map(a => `<option value="${a.nip}" ${selectedAeFilter === a.nip ? "selected" : ""}>${a.name} (${a.branch}) — ${a.status} [${a.acq} cst]</option>`).join("")}
+            </select>
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label text-muted fw-bold mb-1" style="font-size:11px;">CARI NAMA / NIP</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Ketik nama / NIP AE..." value="${escapeHtmlAttr(aeSearchQuery)}" oninput="setAeSearchQuery(this.value)">
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  if (selectedAeFilter !== "ALL") {
+    const aeMeta = aes.find(a => a.nip === selectedAeFilter);
+    const aeDetailRaw = data.cohortAeDetails.filter(d => d.nip === selectedAeFilter);
+    const displayRows = buildCohortDisplayRows(aeDetailRaw, data.cohortThresholds);
+    const totAcq = aeDetailRaw.reduce((s, r) => s + r.acq, 0);
+    const totTerm = aeDetailRaw.reduce((s, r) => s + r.term, 0);
+    const churnPct = totAcq > 0 ? ((totTerm / totAcq) * 100).toFixed(1).replace(".", ",") : "0,0";
+    const initials = (aeMeta?.name || "AE").split(" ").slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
+
+    return `
+      ${filterCard}
+      <div class="moba-card">
+        <div class="moba-card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold" style="width:40px;height:40px;font-size:14px;">${initials}</span>
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h3 class="h6 fw-bold mb-0">${aeMeta.name}</h3>
+                ${badge(aeMeta.status)}
+              </div>
+              <div class="text-muted mt-1" style="font-size:12px;">
+                NIP: <b>${aeMeta.nip}</b> &bull; Cabang: <b>${aeMeta.branch}</b>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="text-center px-3 py-1 bg-light rounded border">
+              <div class="text-muted fw-bold" style="font-size:10px;">TOTAL AKUISISI</div>
+              <div class="fw-bold text-primary mono" style="font-size:13px;">${totAcq}</div>
+            </div>
+            <div class="text-center px-3 py-1 bg-light rounded border">
+              <div class="text-muted fw-bold" style="font-size:10px;">TOTAL TERMINATE</div>
+              <div class="fw-bold text-danger mono" style="font-size:13px;">${totTerm}</div>
+            </div>
+            <div class="text-center px-3 py-1 bg-light rounded border">
+              <div class="text-muted fw-bold" style="font-size:10px;">CHURN RATE</div>
+              <div class="fw-bold text-danger mono" style="font-size:13px;">${churnPct}%</div>
+            </div>
+            <button type="button" class="moba-btn moba-btn-outline-primary" onclick="selectAe('ALL')">&#8592; Kembali ke Semua AE</button>
+          </div>
+        </div>
+      </div>
+      ${renderCohortMatrixCard(displayRows, `Tabel Kohort Pembayaran Sales: ${aeMeta.name}`)}`;
+  }
+
+  return `
+    ${filterCard}
+    <div class="moba-card">
+      <div class="moba-card-header">
+        <h3 class="h6 fw-bold mb-0">Daftar Kinerja Sales / Account Executive</h3>
+        <p class="text-muted mb-0 mt-1" style="font-size:12px;">
+          Klik tombol <b>&quot;Lihat Kohort&quot;</b> pada AE untuk melihat tabel kohort pembayaran (Payment 2, 3, 4). Churn Rate dihitung dari <b>Payment 4</b> (sama dengan detail kohort).
+        </p>
+      </div>
+      <div class="moba-card-body">
+        <div class="table-responsive border rounded">
+          <table class="table table-sm table-hover align-middle mb-0" style="font-size:12px;">
+            <thead class="table-light">
+              <tr style="font-size:11px; text-transform:uppercase;">
+                <th class="text-center" style="width:55px;">No</th>
+                <th>Nama Account Executive (Sales)</th>
+                <th>NIP</th>
+                <th>Cabang</th>
+                <th class="text-center">Status Pegawai</th>
+                <th class="text-end">Total Pelanggan</th>
+                <th class="text-end">Customer Isolir (Belum P4)</th>
+                <th class="text-end">Customer Terminate</th>
+                <th class="text-center">Churn Rate</th>
+                <th class="text-center" style="width:130px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="mono">
+              ${aes.length === 0
+                ? '<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada data Sales / AE yang memenuhi kriteria filter.</td></tr>'
+                : aes.map((a, idx) => {
+                  const churnP4 = a.p4Acq > 0 ? ((a.p4Term / a.p4Acq) * 100) : 0;
+                  const isHighChurn = churnP4 > 9.0;
+                  const init = a.name.split(" ").slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
+                  return `
+                    <tr>
+                      <td class="text-center fw-bold text-muted">${idx + 1}</td>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold" style="width:26px;height:26px;font-size:10px;flex-shrink:0;">${init}</span>
+                          <span class="fw-bold text-dark" style="font-family:Inter,sans-serif;">${a.name}</span>
+                        </div>
+                      </td>
+                      <td class="text-muted">${a.nip}</td>
+                      <td>
+                        <span class="badge bg-light text-primary border border-primary" style="font-size:10px;font-family:Inter,sans-serif;">${a.branch}</span>
+                      </td>
+                      <td class="text-center" style="font-family:Inter,sans-serif;">${badge(a.status)}</td>
+                      <td class="text-end fw-bold">${a.acq.toLocaleString("id-ID")}</td>
+                      <td class="text-end fw-semibold ${a.isol > 0 ? "text-warning" : ""}">${a.isol.toLocaleString("id-ID")}</td>
+                      <td class="text-end fw-semibold ${a.term > 0 ? "text-danger" : ""}">${a.term.toLocaleString("id-ID")}</td>
+                      <td class="text-center">
+                        <span title="Churn Payment 4: ${a.p4Term} terminate dari ${a.p4Acq} akuisisi (P1 terbayar)"
+                              class="badge rounded-pill"
+                              style="background:${isHighChurn ? "#fee2e2" : "#d1fae5"};color:${isHighChurn ? "#991b1b" : "#065f46"};font-size:11px;">
+                          ${churnP4.toFixed(1).replace(".", ",")}%
+                        </span>
+                      </td>
+                      <td class="text-center" style="font-family:Inter,sans-serif;">
+                        <button type="button" class="btn btn-primary btn-sm fw-semibold" style="font-size:11px;padding:3px 10px;" onclick="selectAe('${a.nip}')">
+                          Lihat Kohort
+                        </button>
+                      </td>
+                    </tr>`;
+                }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPage() {
+  const data = window.MOBA_SALES_DATA;
+  const selectedBranch = getGlobalBranch();
+  if (selectedBranch && selectedDrillBranch && selectedDrillBranch !== selectedBranch) {
+    selectedDrillBranch = null;
+    selectedAeFilter = "ALL";
+  }
+  const filteredRaw = data.cohortBranchRows.filter(r => !selectedBranch || r.branch === selectedBranch);
+  const container = document.getElementById("tabContent");
+  const displayRows = buildCohortDisplayRows(filteredRaw, data.cohortThresholds);
+
+  let html = renderCohortMatrixCard(displayRows, `Kohort × Urutan Pembayaran (${selectedBranch || "Semua Cabang SPVR"})`);
+  html += renderMonthDetailCard(filteredRaw, data.cohortThresholds, selectedBranch ? `Cabang ${selectedBranch}` : "Seluruh Cabang", "CABANG");
+  if (selectedCohortMonth && selectedDrillBranch) {
+    html += renderAeTab(selectedDrillBranch);
+  }
+  container.innerHTML = html;
+}
+
+window.setFormatMode = (m) => { formatMode = m; renderPage(); };
+window.toggleSortOrder = () => { sortOrder = sortOrder === "desc" ? "asc" : "desc"; renderPage(); };
+window.toggleMonthDetail = (m) => {
+  if (selectedCohortMonth === m) {
+    selectedCohortMonth = null;
+    selectedDrillBranch = null;
+    selectedAeFilter = "ALL";
+  } else {
+    selectedCohortMonth = m;
+    selectedDrillBranch = null;
+    selectedAeFilter = "ALL";
+  }
+  renderPage();
+};
+window.selectDrillBranch = (branch) => {
+  if (selectedDrillBranch === branch) {
+    selectedDrillBranch = null;
+    selectedAeFilter = "ALL";
+  } else {
+    selectedDrillBranch = branch;
+    selectedAeFilter = "ALL";
+  }
+  renderPage();
+};
+window.backToCohortMatrix = () => {
+  selectedCohortMonth = null;
+  selectedDrillBranch = null;
+  selectedAeFilter = "ALL";
+  renderPage();
+};
+window.backToBranchDetail = () => {
+  selectedDrillBranch = null;
+  selectedAeFilter = "ALL";
+  renderPage();
+};
+window.setAeStatusFilter = (v) => { aeStatusFilter = v; renderPage(); };
+window.setAeSearchQuery = (v) => { aeSearchQuery = v; renderPage(); };
+window.selectAe = (nip) => { selectedAeFilter = nip; renderPage(); };
+window.exportAeCohortCSV = () => {
+  const data = window.MOBA_SALES_DATA;
+  const aeDetailRaw = data.cohortAeDetails.filter(d => d.nip === selectedAeFilter);
+  const rows = buildCohortDisplayRows(aeDetailRaw, data.cohortThresholds);
+  const headers = ["Kohort", "Akuisisi", "P2 Aktif", "P2 Belum", "P2 Isol", "P2 Term", "P3 Aktif", "P3 Belum", "P3 Isol", "P3 Term", "P4 Aktif", "P4 Belum", "P4 Isol", "P4 Term"];
+  const lines = [headers.join(",")].concat(rows.map(r => [
+    r.label, r.acq,
+    r.p2.aktif, r.p2.belum, r.p2.isol, r.p2.term,
+    r.p3.aktif, r.p3.belum, r.p3.isol, r.p3.term,
+    r.p4.aktif, r.p4.belum, r.p4.isol, r.p4.term
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `kohort_ae_${selectedAeFilter}_${formatMode}.csv`;
+  a.click();
+};
+window.setIsolirAeStatus = (v) => { isolirAeStatusFilter = v; isolirPage = 1; renderPage(); };
+window.setIsolirCohort = (v) => { isolirCohortFilter = v; isolirPage = 1; renderPage(); };
+window.setIsolirSearch = (v) => { isolirSearchQuery = v; isolirPage = 1; renderPage(); };
+window.sortIsolir = (field) => {
+  if (isolirSortField === field) isolirSortAsc = !isolirSortAsc;
+  else { isolirSortField = field; isolirSortAsc = true; }
+  isolirPage = 1;
+  renderPage();
+};
+window.setIsolirPage = (p) => { isolirPage = p; renderPage(); };
+window.setIsolirPageSize = (s) => { isolirPageSize = s; isolirPage = 1; renderPage(); };
+window.exportIsolirCSV = () => {
+  const selectedBranch = getGlobalBranch();
+  const rows = (window.MOBA_SALES_DATA.isolirCustomers || []).filter(c => {
+    if (selectedBranch && c.branch_name !== selectedBranch) return false;
+    if (isolirAeStatusFilter !== "ALL" && (c.ae_status || "").toLowerCase() !== isolirAeStatusFilter) return false;
+    if (isolirCohortFilter !== "ALL" && c.cohort_month !== isolirCohortFilter) return false;
+    if (isolirSearchQuery.trim()) {
+      const q = isolirSearchQuery.toLowerCase();
+      const hit =
+        (c.nama || "").toLowerCase().includes(q) ||
+        (c.pppoe_secret || "").toLowerCase().includes(q) ||
+        (c.no_tlp || "").toLowerCase().includes(q) ||
+        (c.ae_name || "").toLowerCase().includes(q);
+      if (!hit) return false;
+    }
+    return true;
+  });
+  const headers = ["ID Pelanggan", "Nama Pelanggan", "PPPoE", "No Telepon", "Sales AE", "Status AE", "Cabang", "Bulan Kohort", "Lama Isolir (Hari)", "Jml Bayar", "Bayar Terakhir"];
+  const lines = [headers.join(",")].concat(rows.map(c => [
+    c.id_pelanggan, `"${c.nama}"`, `"${c.pppoe_secret || "-"}"`, `'${c.no_tlp || ""}`,
+    `"${c.ae_name}"`, c.ae_status || "-", `"${c.branch_name}"`, c.cohort_label || c.cohort_month,
+    c.hari_isolir || 0, c.jml_bayar, c.tgl_bayar_terakhir || "-"
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `pelanggan_isolir_${selectedBranch || "semua_cabang"}.csv`;
+  a.click();
+};
+window.exportMonthDetailCSV = (entityHeader) => {
+  if (!selectedCohortMonth) return;
+  const data = window.MOBA_SALES_DATA;
+  const selectedBranch = getGlobalBranch();
+  const isAeMode = entityHeader === "ACCOUNT EXECUTIVE";
+  const rows = isAeMode
+    ? data.cohortAeDetails.filter(d => (!selectedBranch || d.branch === selectedBranch) && d.cohort === selectedCohortMonth)
+    : data.cohortBranchRows.filter(r => (!selectedBranch || r.branch === selectedBranch) && r.cohort === selectedCohortMonth);
+  const headers = [entityHeader || "CABANG", "Akuisisi", "P2 Aktif", "P2 Belum", "P2 Isol", "P2 Term", "P3 Aktif", "P3 Belum", "P3 Isol", "P3 Term", "P4 Aktif", "P4 Belum", "P4 Isol", "P4 Term"];
+  const lines = [headers.join(",")].concat(rows.map(r => [
+    r.name || r.branch, r.acq,
+    r.p2.aktif, r.p2.belum, r.p2.isol, r.p2.term,
+    r.p3.aktif, r.p3.belum, r.p3.isol, r.p3.term,
+    r.p4.aktif, r.p4.belum, r.p4.isol, r.p4.term
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `detail_kohort_${selectedCohortMonth}_${formatMode}.csv`;
+  a.click();
+};
+window.exportCohortCSV = () => {
+  const data = window.MOBA_SALES_DATA;
+  const selectedBranch = getGlobalBranch();
+  const filteredRaw = data.cohortBranchRows.filter(r => !selectedBranch || r.branch === selectedBranch);
+  const rows = buildCohortDisplayRows(filteredRaw, data.cohortThresholds);
+  const headers = ["Kohort", "Akuisisi", "P2 Aktif", "P2 Belum", "P2 Isol", "P2 Term", "P3 Aktif", "P3 Belum", "P3 Isol", "P3 Term", "P4 Aktif", "P4 Belum", "P4 Isol", "P4 Term"];
+  const lines = [headers.join(",")].concat(rows.map(r => [
+    r.label, r.acq,
+    r.p2.aktif, r.p2.belum, r.p2.isol, r.p2.term,
+    r.p3.aktif, r.p3.belum, r.p3.isol, r.p3.term,
+    r.p4.aktif, r.p4.belum, r.p4.isol, r.p4.term
+  ].join(",")));
+  const a = document.createElement("a");
+  a.href = encodeURI("data:text/csv;charset=utf-8," + lines.join("\n"));
+  a.download = `kohort_urutan_pembayaran_${formatMode}.csv`;
+  a.click();
+};
+
+renderLayout();
+renderPage();
+window.addEventListener("globalBranchChange", renderPage);
+window.addEventListener("globalPeriodChange", renderPage);
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringkasan Customer | Monitoring Sales</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container-fluid">
+  <div class="row">
+    <div id="app-sidebar"></div>
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+
+      <div class="page-header">
+        <div class="page-breadcrumb">
+          <a href="../../index.html">Dashboard</a><span class="sep">/</span>
+          <a href="./ringkasan-customer.html">Monitoring Sales</a><span class="sep">/</span>
+          <span class="text-dark">Ringkasan Customer</span>
+        </div>
+        <h1 class="page-title">Ringkasan Customer</h1>
+        <p class="page-description">Dashboard ringkasan jumlah Customer Aktif, Isolir, Terminate, dan Fasum per cabang dan tren bulanan.</p>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="kpi-card mono">
+            <div class="kpi-label">Customer Aktif</div>
+            <div class="kpi-value text-success" id="kpiAktif">0</div>
+            <div class="text-muted small mt-1" id="kpiAktifSub">-</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card mono">
+            <div class="kpi-label">Customer Isolir</div>
+            <div class="kpi-value text-warning" id="kpiIsolir">0</div>
+            <div class="text-muted small mt-1" id="kpiIsolirSub">-</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card mono">
+            <div class="kpi-label">Customer Terminate</div>
+            <div class="kpi-value text-danger" id="kpiTerminate">0</div>
+            <div class="text-muted small mt-1" id="kpiTerminateSub">-</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="kpi-card mono">
+            <div class="kpi-label">Customer Fasum</div>
+            <div class="kpi-value text-primary" id="kpiFasum">0</div>
+            <div class="text-muted small mt-1" id="kpiFasumSub">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <div class="panel-card h-100">
+            <div class="panel-title">Komposisi Status per Cabang</div>
+            <div style="height:280px; position:relative;">
+              <canvas id="branchCompChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-7">
+          <div class="panel-card h-100">
+            <div class="panel-title">Tren Bulanan Customer (6 Bulan Terakhir)</div>
+            <div style="height:280px; position:relative;">
+              <canvas id="monthlyTrendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/common.js"></script>
+<script src="../../assets/js/moba-sales-data.js"></script>
+<script src="../../assets/js/layout.js"></script>
+<script>
+window.BASE = "../../";
+window.ACTIVE_MENU = "sales-ringkasan";
+
+let branchChart = null;
+let trendChart = null;
+
+function resolveSelectedMonth() {
+  const data = window.MOBA_SALES_DATA;
+  const m = getGlobalMonth();
+  const y = getGlobalYear();
+  if (m && y) {
+    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    if (data.months.includes(ym)) return ym;
+  }
+  return data.months[data.months.length - 1];
+}
+
+function renderSummary() {
+  const data = window.MOBA_SALES_DATA;
+  const selectedBranch = getGlobalBranch();
+  const selectedMonth = resolveSelectedMonth();
+
+  const monthRows = data.customerMonthly.filter(
+    r => r.month === selectedMonth && (!selectedBranch || r.branch === selectedBranch)
+  );
+
+  const totals = monthRows.reduce((acc, r) => {
+    acc.aktif += r.aktif;
+    acc.isolir += r.isolir;
+    acc.terminate += r.terminate;
+    acc.fasum += r.fasum;
+    return acc;
+  }, { aktif: 0, isolir: 0, terminate: 0, fasum: 0 });
+
+  const grandTotal = totals.aktif + totals.isolir + totals.terminate + totals.fasum;
+  const pct = (v) => grandTotal > 0 ? ((v / grandTotal) * 100).toFixed(1) + "% dari total" : "0%";
+
+  document.getElementById("kpiAktif").textContent = totals.aktif.toLocaleString("id-ID");
+  document.getElementById("kpiIsolir").textContent = totals.isolir.toLocaleString("id-ID");
+  document.getElementById("kpiTerminate").textContent = totals.terminate.toLocaleString("id-ID");
+  document.getElementById("kpiFasum").textContent = totals.fasum.toLocaleString("id-ID");
+
+  document.getElementById("kpiAktifSub").textContent = `${pct(totals.aktif)} (${selectedMonth})`;
+  document.getElementById("kpiIsolirSub").textContent = `${pct(totals.isolir)} (${selectedMonth})`;
+  document.getElementById("kpiTerminateSub").textContent = `${pct(totals.terminate)} (${selectedMonth})`;
+  document.getElementById("kpiFasumSub").textContent = `${pct(totals.fasum)} (${selectedMonth})`;
+
+  // Chart 1: Komposisi Status per Cabang
+  const branchList = selectedBranch ? [selectedBranch] : data.branches.map(b => b.name);
+  const compByBranch = branchList.map(bName => {
+    const row = data.customerMonthly.find(r => r.month === selectedMonth && r.branch === bName) || { aktif: 0, isolir: 0, terminate: 0, fasum: 0 };
+    return row;
+  });
+
+  if (branchChart) branchChart.destroy();
+  branchChart = new Chart(document.getElementById("branchCompChart"), {
+    type: "bar",
+    data: {
+      labels: branchList,
+      datasets: [
+        { label: "Aktif", data: compByBranch.map(r => r.aktif), backgroundColor: "#198754" },
+        { label: "Isolir", data: compByBranch.map(r => r.isolir), backgroundColor: "#ffc107" },
+        { label: "Terminate", data: compByBranch.map(r => r.terminate), backgroundColor: "#dc3545" },
+        { label: "Fasum", data: compByBranch.map(r => r.fasum), backgroundColor: "#0d6efd" }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, beginAtZero: true }
+      }
+    }
+  });
+
+  // Chart 2: Tren Bulanan Customer
+  const trendSeries = data.months.map(m => {
+    const rows = data.customerMonthly.filter(r => r.month === m && (!selectedBranch || r.branch === selectedBranch));
+    return rows.reduce((acc, r) => {
+      acc.aktif += r.aktif;
+      acc.isolir += r.isolir;
+      acc.terminate += r.terminate;
+      acc.fasum += r.fasum;
+      return acc;
+    }, { month: m, aktif: 0, isolir: 0, terminate: 0, fasum: 0 });
+  });
+
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(document.getElementById("monthlyTrendChart"), {
+    type: "line",
+    data: {
+      labels: trendSeries.map(t => t.month),
+      datasets: [
+        { label: "Aktif", data: trendSeries.map(t => t.aktif), borderColor: "#198754", backgroundColor: "rgba(25,135,84,0.1)", tension: 0.3, fill: true },
+        { label: "Isolir", data: trendSeries.map(t => t.isolir), borderColor: "#ffc107", tension: 0.3 },
+        { label: "Terminate", data: trendSeries.map(t => t.terminate), borderColor: "#dc3545", tension: 0.3 },
+        { label: "Fasum", data: trendSeries.map(t => t.fasum), borderColor: "#0d6efd", tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+
+renderLayout();
+renderSummary();
+window.addEventListener("globalBranchChange", renderSummary);
+window.addEventListener("globalPeriodChange", renderSummary);
+</script>
+</body>
+</html>
