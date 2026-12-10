@@ -31,7 +31,7 @@ const MODULE_GROUPS = [
       { key: "sales-ringkasan", label: "Ringkasan Customer", href: "pages/sales/ringkasan-customer.html", icon: "users" },
       { key: "sales-kohort", label: "Kohort & Pembayaran", href: "pages/sales/kohort-pembayaran.html", icon: "layers" },
       { key: "sales-pipeline", label: "Pipeline Penjualan", href: "pages/sales/pipeline-penjualan.html", icon: "bar-chart" },
-      { key: "sales-performance-ae", label: "Performance AE", href: "pages/sales/performance-ae.html", icon: "activity" },
+      { key: "sales-performance-ae", label: "Performance CP AE", href: "pages/sales/performance-ae.html", icon: "activity" },
       { key: "sales-canvasing", label: "Pengawasan Canvasing", href: "pages/sales/pengawasan-canvasing.html", icon: "map" }
     ]
   },
